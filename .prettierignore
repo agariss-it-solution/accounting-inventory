@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+coverage
+dist
+package-lock.json
+tsconfig.tsbuildinfo
+.env
+.env.*
+public/**/*.svg

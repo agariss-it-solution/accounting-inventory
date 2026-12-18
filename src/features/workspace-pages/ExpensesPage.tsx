@@ -771,7 +771,7 @@ function Entry({
   return (
     <div
       style={{ left: "var(--app-sidebar-width, 240px)" }}
-      className="fixed bottom-0 right-0 top-[64px] z-[11000] flex bg-[#f3f5f8] p-0"
+      className="fixed bottom-0 right-0 top-0 lg:top-[64px] z-[11000] flex bg-[#f3f5f8] p-0"
       onMouseDown={(e) => e.target === e.currentTarget && requestCloseAll()}
     >
       <form
@@ -1548,7 +1548,7 @@ function Entry({
           </div>
         </div>
         {error && <p className="px-7 pb-3 text-sm text-red-600">{error}</p>}
-        <footer className="flex h-[64px] shrink-0 items-center justify-end gap-3 border-t border-[#dce2ea] bg-white px-6">
+        <footer className="flex flex-wrap p-2 sm:h-[64px] sm:flex-nowrap sm:py-0 shrink-0 items-center justify-end gap-3 border-t border-[#dce2ea] bg-white sm:px-6">
           <div className="flex">
             <button
               type="button"
@@ -2345,7 +2345,7 @@ export default function ExpensesPage({
     );
   }
   return (
-    <main className="flex min-h-[calc(100vh-64px)] flex-col bg-[#f3f5f8] p-3 text-[#202b38]">
+    <main className="flex h-full min-h-0 flex-col bg-[#f3f5f8] p-3 text-[#202b38]">
       <div className="hidden grid h-14 grid-cols-2 border-b border-slate-300 bg-white text-lg font-semibold">
         <button
           onClick={() => {
@@ -2366,7 +2366,7 @@ export default function ExpensesPage({
           ITEMS
         </button>
       </div>
-      <div className="flex min-h-0 flex-1 gap-3">
+      <div className="account-panes flex min-h-0 flex-1 gap-3">
         <aside className="flex w-[300px] shrink-0 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white">
           <div className="grid h-9 grid-cols-2 border-b border-[#dce2ea] text-xs font-medium text-[#526b89]">
             <button

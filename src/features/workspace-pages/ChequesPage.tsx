@@ -247,7 +247,7 @@ export default function ChequesPage() {
   }
 
   return (
-    <main className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f3f5f8] p-3 text-[#202b38]">
+    <main className="flex h-full min-h-0 flex-col overflow-y-auto bg-[#f3f5f8] p-3 text-[#202b38]">
       <header className="flex shrink-0 items-center justify-between px-1 pb-2">
         <div>
           <h1 className="m-0 text-lg font-semibold">Cheques</h1>
@@ -260,7 +260,7 @@ export default function ChequesPage() {
           <MoreVertical size={19} />
         </button>
       </header>
-      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white">
+      <section className="flex min-h-[360px] flex-1 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white">
         <div className="flex h-[46px] shrink-0 items-center justify-between border-b border-[#dce2ea] px-4">
           <h2 className="m-0 text-sm font-semibold">Transactions</h2>
           <div className="flex items-center gap-2">

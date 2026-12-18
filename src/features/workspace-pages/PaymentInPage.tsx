@@ -274,7 +274,7 @@ function Entry({
               />
             </div>
             {partyMenuOpen && (
-              <div className="absolute left-0 top-full z-30 mt-1 w-full min-w-[420px] max-w-[calc(100vw-48px)] rounded border border-[#dce2ea] bg-white shadow-lg">
+              <div className="absolute left-0 top-full z-30 mt-1 w-full max-w-[calc(100vw-48px)] rounded border border-[#dce2ea] bg-white shadow-lg sm:min-w-[420px]">
                 <div className="flex h-9 items-center justify-between px-3 text-[11px] text-slate-500">
                   <button
                     type="button"
@@ -641,7 +641,7 @@ export default function PaymentInPage({ direction = "in" }: { direction?: "in" |
   };
   const active = visible.find((record) => record.id === menu?.id);
   return (
-    <main className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f3f5f8] p-3 text-[#202b38]">
+    <main className="flex h-full min-h-0 flex-col overflow-y-auto bg-[#f3f5f8] p-3 text-[#202b38]">
       <section className="flex shrink-0 items-center px-1 pb-2">
         <div>
           <h1 className="m-0 text-lg font-semibold">{pageTitle}</h1>
@@ -720,7 +720,7 @@ export default function PaymentInPage({ direction = "in" }: { direction?: "in" |
           </div>
         </div>
       </section>
-      <section className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white">
+      <section className="mt-3 flex min-h-[360px] flex-1 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white">
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#dce2ea] px-4 py-2.5">
           <h2 className="text-sm font-semibold">Transactions</h2>
           <div className="flex flex-wrap items-center gap-2">

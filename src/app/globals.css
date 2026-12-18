@@ -446,6 +446,298 @@ button.vf-custom-select-trigger:disabled { cursor: not-allowed; opacity: .58; }
   }
 }
 
+/* Responsive baseline for every workspace view.  Most workspace screens are
+   information-dense (forms, reports and ledgers), so tables keep their columns
+   and scroll within the content pane rather than forcing the whole document
+   wider than the device. */
+[data-app-shell] {
+  --app-sidebar-width: 0px;
+}
+
+@media (min-width: 1024px) {
+  [data-app-shell] {
+    --app-sidebar-width: var(--desktop-sidebar-width);
+  }
+}
+
+@media screen and (max-width: 1023px) {
+  [data-app-shell-content] :where(header, footer) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  [data-app-shell-content] header.flex,
+  [data-app-shell-content] footer.flex {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  [data-app-shell-content] :where(header, footer) :where(button, a) {
+    max-width: 100%;
+  }
+
+  /* A number of report and ledger pages render their table directly inside a
+     clipped panel. Give the table's immediate container its own scroll area. */
+  [data-app-shell-content] :where(div, section):has(> table) {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  [data-app-shell-content] :where(div, section):has(> table) > table:not(.recent-transactions, .item-transactions, [data-mobile-cards]) {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  /* Keep controls usable when a page has several filters or actions in one row. */
+  [data-app-shell] :where(button, input, select, textarea) {
+    min-width: 0;
+  }
+
+  [data-app-shell] :where(.flex, .grid) > :where(label, section, article) {
+    min-width: 0;
+  }
+
+  /* Modal backdrops are scroll containers when the keyboard or a short tablet
+     viewport leaves less room than the form needs. */
+  [data-app-shell] :where(.fixed.inset-0):has(> [role="dialog"], > form, > section) {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-app-shell] :where(.fixed.inset-0) > :where(form, section) {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  [data-app-shell] :where([role="dialog"], [role="alertdialog"]) footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  [data-app-shell-toolbar] input,
+  [data-app-shell] input:focus,
+  [data-app-shell] textarea:focus {
+    font-size: 16px;
+  }
+
+  .account-panes {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .account-panes > aside {
+    width: 100%;
+    height: clamp(280px, 40dvh, 420px);
+  }
+
+  .account-panes > aside + * {
+    min-height: 460px;
+    flex: none;
+  }
+
+  [data-report-content] {
+    overflow-x: auto;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  [data-app-shell-content] table[data-mobile-cards],
+  [data-app-shell-content] table[data-mobile-cards] tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  [data-app-shell-content] table[data-mobile-cards] thead {
+    position: absolute;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  [data-app-shell-content] table[data-mobile-cards] tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  [data-app-shell-content] table[data-mobile-cards] tbody td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  [data-app-shell-content] table[data-mobile-cards] tbody td::before {
+    content: attr(data-mobile-label);
+    display: block;
+    margin-bottom: 3px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  .item-transactions,
+  .item-transactions tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .item-transactions thead {
+    position: absolute;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .item-transactions tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 5px 12px;
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  table.item-transactions tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .item-transactions td:first-child { grid-area: 1 / 1; font-weight: 700; }
+  .item-transactions td:nth-child(2) { grid-area: 2 / 1; color: #47698c; }
+  .item-transactions td:nth-child(3) { grid-area: 2 / 2; text-align: right; }
+  .item-transactions td:nth-child(4) { grid-area: 3 / 1; color: #64748b; font-size: 12px; }
+  .item-transactions td:nth-child(5) { grid-area: 4 / 1; }
+  .item-transactions td:nth-child(6) { grid-area: 4 / 2; text-align: right; }
+  .item-transactions td:nth-child(7) { grid-area: 3 / 2; text-align: right; }
+  .item-transactions td:nth-child(8) { grid-area: 1 / 2; text-align: right; }
+  .item-transactions td:nth-child(5)::before { content: "Qty "; color: #64748b; font-weight: 400; }
+  .item-transactions td:nth-child(6)::before { content: "Price "; color: #64748b; font-weight: 400; }
+  .item-transactions td[colspan] { grid-column: 1 / -1; text-align: center; }
+
+  .recent-transactions,
+  .recent-transactions tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  .recent-transactions thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
+  }
+
+  .recent-transactions tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+    padding-block: 12px;
+  }
+
+  table.recent-transactions tbody td {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .recent-transactions td:first-child { grid-column: 1 / -1; }
+  .recent-transactions td:nth-child(4) { grid-area: 2 / 2; font-weight: 600; }
+  .recent-transactions td:nth-child(3) { font-size: 12px; color: #64748b; }
+  .recent-transactions td:last-child { text-align: right; }
+  .recent-transactions td[colspan] { text-align: center; }
+  html,
+  body {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  [data-app-shell] {
+    min-height: 0;
+    height: 100dvh;
+  }
+
+  [data-app-shell-frame] {
+    min-width: 0;
+  }
+
+  [data-app-shell-content] > main {
+    min-width: 0;
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain;
+  }
+
+  [data-app-shell-content] main > * {
+    max-width: 100%;
+  }
+
+  /* Safe horizontal room for every dense grid or report, including older
+     workspace pages that do not yet provide their own scroll wrapper. */
+  [data-app-shell-content] table {
+    max-width: none;
+  }
+
+  [data-app-shell] input,
+  [data-app-shell] select,
+  [data-app-shell] textarea {
+    max-width: 100%;
+  }
+
+  [role="dialog"][aria-modal="true"],
+  [role="alertdialog"][aria-modal="true"] {
+    min-width: 0;
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+  }
+
+  [data-report-content] > div {
+    padding: 8px !important;
+  }
+
+  /* A compact toolbar must preserve the page title while putting the search
+     field on a dedicated row for reliable touch targets. */
+  [data-app-shell-toolbar] h1 {
+    font-size: 16px;
+  }
+
+  [data-app-shell-toolbar] > label input {
+    min-width: 0;
+  }
+}
+
+@media screen and (min-width: 1024px) and (max-width: 1279px) {
+  [data-app-shell-toolbar] {
+    padding-left: 20px;
+    padding-right: 20px;
+    gap: 12px;
+  }
+
+  [data-app-shell-toolbar] > label {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1536px) {
+  [data-app-shell-content] > main > * {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
 /* Keep browser print output focused on the workspace page, not the app chrome. */
 @media print {
   @page {

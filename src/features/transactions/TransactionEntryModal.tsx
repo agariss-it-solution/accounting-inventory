@@ -500,7 +500,7 @@ export default function TransactionEntryModal({
   const [recentItemPrices, setRecentItemPrices] = useState<{ price: number; date: string }[]>([]);
   const [units, setUnits] = useState<UnitOption[]>([]);
   const [activeItemLine, setActiveItemLine] = useState<number | null>(null);
-  const [itemDropdownPosition, setItemDropdownPosition] = useState({ left: 0, top: 0 });
+  const [itemDropdownPosition, setItemDropdownPosition] = useState({ left: 0, top: 0, maxHeight: 260 });
   const [inventoryStock, setInventoryStock] = useState<Record<string, number>>({});
   const [parties, setParties] = useState<CatalogItem[]>([]);
   const [partyMenuOpen, setPartyMenuOpen] = useState(false);
@@ -1114,9 +1114,35 @@ export default function TransactionEntryModal({
 
   function openItemDropdown(lineId: number, target: HTMLInputElement) {
     const bounds = target.getBoundingClientRect();
-    setItemDropdownPosition({ left: bounds.left, top: bounds.bottom - 2 });
+    const viewport = window.visualViewport;
+    const leftEdge = viewport?.offsetLeft ?? 0;
+    const viewportWidth = viewport?.width ?? window.innerWidth;
+    const menuWidth = Math.min(470, viewportWidth - 24);
+    const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
+    const top = Math.max(viewport?.offsetTop ?? 0, Math.min(bounds.bottom - 2, viewportBottom - 132));
+    setItemDropdownPosition({
+      left: Math.max(leftEdge + 12, Math.min(bounds.left, leftEdge + viewportWidth - menuWidth - 12)),
+      top,
+      maxHeight: Math.max(64, Math.min(260, viewportBottom - top - 12)),
+    });
     setActiveItemLine(lineId);
   }
+
+  useEffect(() => {
+    if (activeItemLine === null) return;
+    const updateDropdown = () => {
+      const target = document.activeElement;
+      if (target instanceof HTMLInputElement && target.hasAttribute("data-quick-entry")) {
+        openItemDropdown(activeItemLine, target);
+      }
+    };
+    window.visualViewport?.addEventListener("resize", updateDropdown);
+    window.visualViewport?.addEventListener("scroll", updateDropdown);
+    return () => {
+      window.visualViewport?.removeEventListener("resize", updateDropdown);
+      window.visualViewport?.removeEventListener("scroll", updateDropdown);
+    };
+  }, [activeItemLine]);
 
   function handleQuickEntryKeyDown(
     event: React.KeyboardEvent<HTMLInputElement | HTMLSelectElement>,
@@ -1595,7 +1621,7 @@ export default function TransactionEntryModal({
       .slice(0, 8);
     return (
       <div
-        className={`absolute left-0 ${position} z-40 max-h-64 w-full min-w-[344px] overflow-auto border border-[#dce2ea] bg-white shadow-lg`}
+        className={`absolute left-0 ${position} z-40 max-h-64 w-full sm:min-w-[344px] overflow-auto border border-[#dce2ea] bg-white shadow-lg`}
       >
         <div className="flex h-9 items-center justify-between px-3 text-[11px] text-slate-500">
           {!businessSettings.blockNewParties && (
@@ -2045,7 +2071,7 @@ export default function TransactionEntryModal({
   return (
     <div
       style={{ left: "var(--app-sidebar-width, 240px)" }}
-      className="fixed bottom-0 right-0 top-[64px] z-[11000] flex items-center justify-center bg-[#e9edf3] p-0"
+      className="fixed bottom-0 right-0 top-0 lg:top-[64px] z-[11000] flex items-center justify-center bg-[#e9edf3] p-0"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) requestLeave(onClose);
       }}
@@ -2072,7 +2098,7 @@ export default function TransactionEntryModal({
       >
         {/* ───────── Tab strip ───────── */}
         {
-          <div className="flex h-[48px] shrink-0 items-end border-b border-[#dce2ea] bg-white px-6 text-[13px]">
+          <div className="flex h-[48px] shrink-0 items-end overflow-x-auto px-2 border-b border-[#dce2ea] bg-white sm:px-6 text-[13px]">
             <div role="tablist" className="flex min-w-0 items-end">
               {tabs.map((tab, i) => {
                 const active = tab.id === activeTab;
@@ -2159,7 +2185,7 @@ export default function TransactionEntryModal({
         <form onSubmit={save} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto">
             {/* ───────── Party + invoice details ───────── */}
-            <div className="mx-4 mt-3 grid min-h-[190px] grid-cols-1 gap-4 rounded-md border border-[#dce2ea] bg-white p-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:mx-6">
+            <div className="mx-4 mt-3 grid min-h-[190px] grid-cols-1 gap-4 rounded-md border border-[#dce2ea] bg-white p-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:mx-6">
               <div className="grid content-start items-start gap-4 sm:grid-cols-[minmax(220px,1.3fr)_minmax(150px,.7fr)]">
                 <div className="relative min-w-0" ref={partyDropdownRef}>
                   {!cash && (
@@ -2501,17 +2527,21 @@ export default function TransactionEntryModal({
 
             {/* ───────── Items table (simplified) ───────── */}
             <div className="mx-4 mt-3 overflow-x-auto rounded-md border border-[#dce2ea] bg-white lg:mx-6">
-              <table className="w-full min-w-[1000px] table-fixed border-collapse text-left text-sm">
+              <table className="w-full table-fixed border-collapse text-left text-sm">
                 <colgroup>
                   <col style={{ width: 50 }} />
-                  <col />
+                  <col style={{ width: 224 }} />
                   <col style={{ width: 132 }} />
                   <col style={{ width: 112 }} />
                   <col style={{ width: 190 }} />
-                  <col style={{ width: 92 }} />
-                  <col style={{ width: 136 }} />
-                  <col style={{ width: 92 }} />
-                  <col style={{ width: 128 }} />
+                  {!liteBilling && itemWiseDiscount && <>
+                    <col style={{ width: 92 }} />
+                    <col style={{ width: 136 }} />
+                  </>}
+                  {!liteBilling && itemWiseTax && <>
+                    <col style={{ width: 92 }} />
+                    <col style={{ width: 128 }} />
+                  </>}
                   <col style={{ width: 128 }} />
                   <col style={{ width: 50 }} />
                 </colgroup>
@@ -2640,12 +2670,12 @@ export default function TransactionEntryModal({
                             />
                             {activeItemLine === line.id && (
                               <div
-                                className="fixed z-[16000] w-[470px] max-w-[calc(100vw-24px)] overflow-hidden rounded-md border border-[#d7e0ec] bg-white shadow-lg"
+                                className="fixed z-[16000] w-[min(470px,calc(100vw-24px))] max-h-[min(260px,40dvh)] overflow-auto rounded-md border border-[#d7e0ec] bg-white shadow-lg"
                                 style={itemDropdownPosition}
                                 onWheel={(event) => event.stopPropagation()}
                               >
                                 <div
-                                  className={`grid ${businessSettings.displayPurchasePrice ? "grid-cols-[2.1fr_1fr_1fr_.7fr]" : "grid-cols-[2.3fr_1fr_.7fr]"} items-center border-b border-[#e7edf4] bg-[#f8fafc] px-4 py-2 text-xs font-medium text-[#6285a8]`}
+                                  className={`grid ${businessSettings.displayPurchasePrice ? "grid-cols-[2.1fr_1fr_1fr_.7fr]" : "grid-cols-[2.3fr_1fr_.7fr]"} items-center gap-1 border-b border-[#e7edf4] bg-[#f8fafc] px-2 py-2 text-[10px] font-medium text-[#6285a8] sm:px-4 sm:text-xs`}
                                 >
                                   <span>INVENTORY ITEM</span>
                                   <span>SALE PRICE</span>
@@ -2664,7 +2694,7 @@ export default function TransactionEntryModal({
                                       key={item.id}
                                       onMouseDown={(event) => event.preventDefault()}
                                       onClick={() => chooseInventoryItem(line.id, item)}
-                                      className={`grid w-full ${businessSettings.displayPurchasePrice ? "grid-cols-[2.1fr_1fr_1fr_.7fr]" : "grid-cols-[2.3fr_1fr_.7fr]"} border-b border-[#edf1f5] px-4 py-2 text-left text-xs hover:bg-[#f1f6fb]`}
+                                      className={`grid w-full ${businessSettings.displayPurchasePrice ? "grid-cols-[2.1fr_1fr_1fr_.7fr]" : "grid-cols-[2.3fr_1fr_.7fr]"} items-center gap-1 border-b border-[#edf1f5] px-2 py-2 text-left text-[11px] hover:bg-[#f1f6fb] sm:px-4 sm:text-xs`}
                                     >
                                       <span className="font-medium text-[#173c39]">
                                         {item.title}
@@ -3031,7 +3061,7 @@ export default function TransactionEntryModal({
             )}
 
             {/* ───────── Extras + totals ───────── */}
-            <div className="mx-4 mb-3 mt-3 grid grid-cols-1 items-start gap-4 rounded-md border border-[#dce2ea] bg-white p-3 lg:mx-6 lg:grid-cols-[minmax(320px,1fr)_190px_minmax(480px,1.35fr)]">
+            <div className="mx-4 mb-3 mt-3 grid grid-cols-1 items-start gap-4 rounded-md border border-[#dce2ea] bg-white p-3 lg:mx-6 2xl:grid-cols-[minmax(320px,1fr)_190px_minmax(480px,1.35fr)]">
               <div className="flex min-w-0 flex-col gap-3">
                 <button
                   type="button"
@@ -3122,7 +3152,7 @@ export default function TransactionEntryModal({
               )}
 
               <div className="flex min-w-0 flex-col items-stretch gap-3">
-                <div className="grid w-full grid-cols-[auto_90px_auto_minmax(120px,1fr)] items-center gap-3 pt-0.5">
+                <div className="grid w-full grid-cols-2 sm:grid-cols-[auto_90px_auto_minmax(120px,1fr)] items-center gap-3 pt-0.5">
                   <label className="flex items-center justify-self-end gap-2 whitespace-nowrap text-[13px] text-[#53657a]">
                     <input
                       type="checkbox"
@@ -3154,7 +3184,7 @@ export default function TransactionEntryModal({
                   </output>
                 </div>
                 {!isEstimate && !isSaleOrder && !isDeliveryChallan && !isReturn && (
-                  <div className="flex w-full items-center justify-end gap-3">
+                  <div className="flex w-full flex-wrap items-center justify-end gap-3">
                     {Boolean(businessSettings.discountDuringPayments) && (
                       <label className="flex items-center gap-2 text-xs">
                         Discount
@@ -3212,13 +3242,13 @@ export default function TransactionEntryModal({
                   </div>
                 )}
                 {!isDeliveryChallan && !isReturn && (
-                  <div className="grid w-full grid-cols-[1fr_190px] items-center gap-4 text-[15px] font-semibold text-[#202b38]">
+                  <div className="grid w-full grid-cols-[1fr_auto] sm:grid-cols-[1fr_190px] items-center gap-4 text-[15px] font-semibold text-[#202b38]">
                     <span>Balance</span>
                     <span className="text-right tabular-nums">₹ {formatMoneyAmount(due)}</span>
                   </div>
                 )}
                 {isSale && Boolean(businessSettings.showProfitWhileMakingSaleInvoice) && (
-                  <div className="grid w-full grid-cols-[1fr_190px] items-center gap-4 text-sm font-semibold text-emerald-700">
+                  <div className="grid w-full grid-cols-[1fr_auto] sm:grid-cols-[1fr_190px] items-center gap-4 text-sm font-semibold text-emerald-700">
                     <span>Estimated Profit</span>
                     <span className="text-right">₹ {formatMoneyAmount(estimatedProfit)}</span>
                   </div>
@@ -3245,7 +3275,7 @@ export default function TransactionEntryModal({
           </div>
 
           {/* ───────── Footer ───────── */}
-          <footer className="flex h-[64px] shrink-0 items-center justify-end gap-3 border-t border-[#dce2ea] bg-white px-6">
+          <footer className="flex flex-wrap p-2 sm:h-[64px] sm:flex-nowrap sm:py-0 shrink-0 items-center justify-end gap-3 border-t border-[#dce2ea] bg-white sm:px-6">
             {isPurchaseBill && (
               <button
                 type="button"

@@ -39,6 +39,7 @@ export default function PartiesView() {
   const { businessId, firmId, settings } = useBusinessName();
   const [parties, setParties] = useState<Party[]>([]);
   const [partyBalances, setPartyBalances] = useState<Record<string, number>>({});
+  const [showDetails, setShowDetails] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const initialActivityPartyId = useRef("");
@@ -614,9 +615,9 @@ export default function PartiesView() {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f3f5f8] p-3 lg:p-4">
-      <div className="flex min-h-0 flex-1 gap-3 overflow-hidden">
+      <div className="flex min-h-0 flex-1 gap-3 overflow-hidden flex-col lg:flex-row">
         {/* Left sidebar - Party list */}
-        <div className="flex w-[320px] shrink-0 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white shadow-sm">
+        <div className={`lg:flex lg:w-[320px] lg:flex-none flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white shadow-sm w-full flex-1 ${showDetails && selectedParty ? "hidden" : "flex"}`}>
           <div className="flex shrink-0 items-center justify-between border-b border-[#e6ebf1] px-3 py-2.5">
             <h2 className="m-0 text-xl font-semibold text-[#202b38]">Parties</h2>
             <div className="flex items-center gap-1">
@@ -716,6 +717,7 @@ export default function PartiesView() {
                     onClick={() => {
                       if (selectedParty?.id !== party.id) initialActivityPartyId.current = "";
                       setSelectedParty(party);
+                      setShowDetails(true);
                     }}
                     className="min-w-0 flex-1 border-0 px-2.5 py-2 text-left"
                   >
@@ -741,7 +743,7 @@ export default function PartiesView() {
                         )}
                       </div>
                       <div
-                        className={`ml-2 shrink-0 text-right text-md font-semibold ${(partyBalances[party.id] ?? Number(party.payload.openingBalance || 0)) < 0 ? "text-[#c62828]" : "text-[#087f5b]"}`}
+                        className={`ml-2 shrink-0 text-right text-sm sm:text-base font-semibold ${(partyBalances[party.id] ?? Number(party.payload.openingBalance || 0)) < 0 ? "text-[#c62828]" : "text-[#087f5b]"}`}
                       >
                         ₹{" "}
                         {(
@@ -807,13 +809,14 @@ export default function PartiesView() {
 
         {/* Right panel - Party details */}
         {selectedParty ? (
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white shadow-sm">
+          <div className={`lg:flex min-h-0 min-w-0 flex-1 flex-col lg:overflow-hidden rounded-md border border-[#dce2ea] bg-white shadow-sm overflow-y-auto ${showDetails ? "flex" : "hidden"}`}>
+            <button type="button" onClick={() => setShowDetails(false)} className="shrink-0 border-b px-4 py-3 text-left text-sm font-semibold text-[#47698c] lg:hidden">← All parties</button>
             {/* Party header */}
             <div className="shrink-0 border-b border-[#dce2ea] px-4 py-3">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <h1 className="mb-1 flex items-center gap-1.5 text-xl font-semibold text-[#202b38]">
-                    {selectedParty.title}
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{selectedParty.title}</span>
                     <button
                       onClick={() => {
                         setEditingParty(selectedParty);
@@ -862,7 +865,7 @@ export default function PartiesView() {
             </div>
 
             {/* Transactions section */}
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="flex min-h-[320px] flex-1 flex-col overflow-hidden lg:min-h-0">
               <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#dce2ea] px-4 py-2.5">
                 <h2 className="m-0 text-xs font-semibold text-[#202b38]">Transactions</h2>
                 <div className="flex items-center gap-1 text-[#64748b]">
@@ -910,7 +913,7 @@ export default function PartiesView() {
               </div>
               <div className="min-h-0 flex-1 overflow-auto">
                 {transactions.length > 0 ? (
-                  <table className="w-full border-separate border-spacing-0 text-sm">
+                  <table className="w-full min-w-[640px] border-separate border-spacing-0 text-sm">
                     <thead className="sticky top-0 z-10 bg-[#f1f3f6] text-sm font-semibold text-[#47698c]">
                       <tr className="border-b border-[#dce2ea]">
                         <th className="px-4 py-2 text-left">Type</th>

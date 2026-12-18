@@ -908,7 +908,7 @@ export default function ItemsWorkspace() {
           </section>
         ) : (
           <>
-            <aside className="flex min-h-[480px] flex-col overflow-hidden rounded-lg border border-[#dce2ea] bg-white lg:h-full lg:min-h-0">
+            <aside className="flex h-[360px] flex-col overflow-hidden rounded-lg border border-[#dce2ea] bg-white lg:h-full lg:min-h-0">
               <div
                 className="sticky top-0 z-20 grid shrink-0 border-b border-slate-100 bg-white text-sm font-bold tracking-wide text-slate-500"
                 style={{ gridTemplateColumns: `repeat(${visibleItemTabs.length}, minmax(0, 1fr))` }}
@@ -1177,7 +1177,7 @@ export default function ItemsWorkspace() {
                 )}
               </div>
             </aside>
-            <main className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden rounded-lg border border-[#dce2ea] bg-white">
+            <main className="flex min-h-[480px] lg:min-h-0 min-w-0 flex-col gap-3 overflow-hidden rounded-lg border border-[#dce2ea] bg-white">
               {activeTab === "categories" ? (
                 <>
                   <section className="flex items-center justify-between bg-white p-4 shadow">
@@ -1351,7 +1351,7 @@ export default function ItemsWorkspace() {
               ) : selected ? (
                 <>
                   <section className="shrink-0 border-b border-slate-200 bg-white px-5 py-4">
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <h1 className="flex min-w-0 items-center gap-3 truncate text-lg font-semibold text-slate-800">
                         {selected.title}
                         {selectedIsService && (
@@ -1377,12 +1377,12 @@ export default function ItemsWorkspace() {
                       )}
                     </div>
                     <div
-                      className={`mt-4 grid divide-x divide-slate-200 ${selectedIsService ? "grid-cols-1" : "grid-cols-3"}`}
+                      className={`mt-4 grid gap-3 ${selectedIsService ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-slate-200"}`}
                     >
-                      <div className="px-3 first:pl-0">
+                      <div className="min-w-0 px-0 sm:px-3 sm:first:pl-0">
                         <p className="text-sm text-slate-500">Sale Price</p>
                         <p
-                          className={`mt-1 text-xl  font-semibold ${Number(selected.payload.salePrice || 0) < 0 ? "text-red-600" : "text-slate-800"}`}
+                          className={`mt-1 break-words text-lg font-semibold sm:text-xl ${Number(selected.payload.salePrice || 0) < 0 ? "text-red-600" : "text-slate-800"}`}
                         >
                           {money(selected.payload.salePrice)}
                           {selectedIsService ? "" : " (excl)"}
@@ -1390,18 +1390,18 @@ export default function ItemsWorkspace() {
                       </div>
                       {!selectedIsService && (
                         <>
-                          <div className="px-3">
+                          <div className="min-w-0 px-0 sm:px-3">
                             <p className="text-sm text-slate-500">Purchase Price</p>
                             <p
-                              className={`mt-1 text-xl  font-semibold ${Number(selected.payload.purchasePrice || 0) < 0 ? "text-red-600" : "text-slate-800"}`}
+                              className={`mt-1 break-words text-lg font-semibold sm:text-xl ${Number(selected.payload.purchasePrice || 0) < 0 ? "text-red-600" : "text-slate-800"}`}
                             >
                               {money(selected.payload.purchasePrice)} (excl)
                             </p>
                           </div>
-                          <div className="px-3">
+                          <div className="min-w-0 px-0 sm:px-3">
                             <p className="text-sm text-slate-500">Stock Value</p>
                             <p
-                              className={`mt-1 text-xl  font-semibold ${(activity?.stockValue || 0) < 0 ? "text-red-600" : "text-slate-800"}`}
+                              className={`mt-1 break-words text-lg font-semibold sm:text-xl ${(activity?.stockValue || 0) < 0 ? "text-red-600" : "text-slate-800"}`}
                             >
                               {money(activity?.stockValue)}
                             </p>
@@ -1424,7 +1424,7 @@ export default function ItemsWorkspace() {
                       </label>
                     </div>
                     <div className="min-h-0 flex-1 overflow-auto">
-                      <table className="w-full min-w-[780px] text-left text-sm">
+                      <table className="item-transactions w-full min-w-0 text-left text-sm sm:min-w-[780px]">
                         <thead className="sticky top-0 z-10 bg-[#f3f5f8] text-[11px] text-slate-500">
                           <tr>
                             {[

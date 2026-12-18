@@ -350,7 +350,7 @@ export default function InvoicePreview({
           </button>
           <h1 className="mt-2 text-xl font-semibold text-slate-800">Preview</h1>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2 sm:gap-3">
           <button
             onClick={() => void downloadPdf()}
             disabled={pdfBusy}
@@ -380,8 +380,8 @@ export default function InvoicePreview({
           </div>
           {(isLandscapeTheme1 || isLandscapeTheme2) && <div className="m-1 mt-3 flex items-center gap-3 rounded bg-white p-3 text-xs text-[#202b38] shadow-sm"><span className="text-lg text-amber-500">☼</span>{isLandscapeTheme1 ? "Use this theme when you want to save paper" : "Use this theme for a compact look"}</div>}
         </aside>
-        <section className="min-w-0 overflow-auto p-6 print:overflow-visible print:p-0">
-          <article ref={invoiceElementRef} className={`mx-auto min-h-[720px] bg-white p-4 text-[#202b38] shadow-md print:min-h-0 print:p-0 print:shadow-none ${widePaper ? "max-w-[1180px]" : "max-w-[1050px]"}`} style={{ fontSize: settings.printInvoiceTextSize === "Small" || isTallyLayout ? "12px" : settings.printInvoiceTextSize === "Large" ? "16px" : "14px" }}>
+        <section className="min-w-0 overflow-x-auto p-3 sm:p-6 print:overflow-visible print:p-0">
+          <article ref={invoiceElementRef} className={`mx-auto min-h-[720px] min-w-[700px] bg-white p-4 text-[#202b38] shadow-md print:min-h-0 print:min-w-0 print:p-0 print:shadow-none ${widePaper ? "max-w-[1180px]" : "max-w-[1050px]"}`} style={{ fontSize: settings.printInvoiceTextSize === "Small" || isTallyLayout ? "12px" : settings.printInvoiceTextSize === "Large" ? "16px" : "14px" }}>
         {isGstLayout ? <>
           <header className="flex items-center justify-between border-b py-2" style={{ borderColor: selectedColor }}><div>{companyInfo}</div></header>
           <h2 className="my-3 text-center text-xl font-bold" style={{ color: selectedColor }}>{documentTitle}</h2>

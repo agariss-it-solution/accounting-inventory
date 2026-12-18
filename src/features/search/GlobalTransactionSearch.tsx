@@ -249,7 +249,7 @@ function TransactionTypeDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className={`flex h-10 min-w-[190px] items-center justify-between gap-3 rounded-md border bg-white px-3 text-sm font-medium text-[#202b38] shadow-sm transition ${open ? "border-[#47698c] ring-2 ring-[#47698c]/15" : "border-[#dce2ea] hover:border-[#9aaec3]"}`}
+        className={`flex h-10 min-w-0 items-center justify-between gap-3 rounded-md border bg-white px-3 text-sm font-medium text-[#202b38] shadow-sm transition sm:min-w-[190px] ${open ? "border-[#47698c] ring-2 ring-[#47698c]/15" : "border-[#dce2ea] hover:border-[#9aaec3]"}`}
       >
         {transactionTypeLabels[value] || "All Transaction"}
         <ChevronDown

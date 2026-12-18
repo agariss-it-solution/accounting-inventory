@@ -203,7 +203,7 @@ export default function SalesReport({ kind = "sale" }: { kind?: "sale" | "purcha
   return (
     <div
       data-report-kind={kind}
-      className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f3f5f8] p-3 text-[#202b38]"
+      className="flex h-full min-h-0 flex-col overflow-y-auto bg-[#f3f5f8] p-3 text-[#202b38]"
     >
       <header className="flex shrink-0 items-center justify-between px-1 pb-3">
         <div>
@@ -307,7 +307,7 @@ export default function SalesReport({ kind = "sale" }: { kind?: "sale" | "purcha
           <p className="mt-1 text-xl font-semibold text-[#202b38]">{money(totals.balance)}</p>
         </div>
       </section>
-      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white shadow-sm">
+      <section className="flex min-h-[360px] flex-1 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white shadow-sm">
         <div className="flex h-[56px] shrink-0 items-center justify-between border-b px-4">
           <h2 className="m-0 text-base font-semibold">Transactions</h2>
           <div className="flex items-center gap-2 text-[#75849a]">

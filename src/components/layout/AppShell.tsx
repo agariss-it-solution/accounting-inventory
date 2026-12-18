@@ -8,6 +8,8 @@ import {
   ChartNoAxesColumnIncreasing,
   ChevronDown,
   House,
+  Menu,
+  X,
   Landmark,
   Package,
   Plus,
@@ -89,6 +91,7 @@ export default function AppShell({
     path === "/workspace/plans" && Boolean(subscription?.isReadOnly) && !isSuperAdmin;
   const [todayLabel, setTodayLabel] = useState("");
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [expandedGroup, setExpandedGroup] = useState<number | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -258,6 +261,48 @@ export default function AppShell({
   useEffect(() => {
     setExpandedGroup(activeGroup > 0 ? activeGroup : null);
   }, [activeGroup]);
+
+  // Reset the drawer when moving between desktop and compact layouts.
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const resetDrawer = () => setMobileNavOpen(false);
+    desktop.addEventListener("change", resetDrawer);
+    return () => desktop.removeEventListener("change", resetDrawer);
+  }, []);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [path]);
+
+  // Give ordinary read-only data tables compact, labelled rows on phones.
+  // Complex accounting tables and editable item grids keep their horizontal
+  // scroll area because their merged cells and inputs need column alignment.
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>("[data-app-shell-content]");
+    if (!root) return;
+    let frame = 0;
+    const updateTables = () => {
+      frame = 0;
+      root.querySelectorAll<HTMLTableElement>("table:not([data-no-grid])").forEach((table) => {
+        if (table.closest("[data-report-content], [data-print-hide], article, [role='dialog']") ||
+            table.matches(".recent-transactions, .item-transactions") ||
+            table.querySelector("input, select, textarea, [colspan], [rowspan]")) return;
+        const headings = Array.from(table.querySelectorAll<HTMLTableCellElement>("thead tr:first-child th"));
+        if (headings.length < 4 || headings.length > 12) return;
+        const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>("tbody tr"));
+        if (rows.some((row) => row.cells.length !== headings.length)) return;
+        table.dataset.mobileCards = "";
+        rows.forEach((row) => Array.from(row.cells).forEach((cell, index) => {
+          cell.dataset.mobileLabel = headings[index].textContent?.trim() || "Action";
+        }));
+      });
+    };
+    const scheduleUpdate = () => { if (!frame) frame = window.requestAnimationFrame(updateTables); };
+    updateTables();
+    const observer = new MutationObserver(scheduleUpdate);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => { observer.disconnect(); if (frame) window.cancelAnimationFrame(frame); };
+  }, [path]);
 
   useEffect(() => {
     awaitingWorkspaceData.current = true;
@@ -458,6 +503,7 @@ export default function AppShell({
           setQuickOpen(false);
         }
       } else if (event.key === "Escape") {
+        setMobileNavOpen(false);
         setQuickOpen(false);
         setSearchOpen(false);
       }
@@ -488,13 +534,15 @@ export default function AppShell({
   return (
     <div
       data-app-shell
-      style={{ "--app-sidebar-width": settingsPage ? "0px" : collapsed ? "64px" : "240px" } as React.CSSProperties}
-      className="flex h-screen flex-col bg-[#f3f5f8] font-sans text-[#202b38]"
+      style={{ "--desktop-sidebar-width": settingsPage ? "0px" : collapsed ? "64px" : "240px" } as React.CSSProperties}
+      className="flex h-dvh flex-col bg-[#f3f5f8] font-sans text-[#202b38]"
     >
       <div data-app-shell-frame className="flex flex-1 overflow-hidden">
         <aside
+          id="workspace-navigation"
           data-app-shell-nav
-          className={`${settingsPage ? "hidden" : "group relative flex shrink-0 flex-col overflow-hidden bg-[#202b38] text-white transition-[width] duration-200 ease-out"} ${collapsed ? "w-[64px]" : "w-[240px]"}`}
+          onClick={(event) => { if ((event.target as Element).closest("a")) setMobileNavOpen(false); }}
+          className={settingsPage ? "hidden" : `group fixed inset-y-0 left-0 z-[10001] w-[min(86vw,320px)] shrink-0 flex-col overflow-hidden bg-[#202b38] text-white shadow-2xl lg:relative lg:z-auto lg:flex lg:shadow-none lg:transition-[width] ${mobileNavOpen ? "flex" : "hidden"} ${collapsed ? "lg:w-[64px]" : "lg:w-[240px]"}`}
         >
           <div className="relative flex h-[64px] shrink-0 items-center gap-3 border-b border-[#34465f] px-4">
             {!collapsed && (
@@ -510,7 +558,15 @@ export default function AppShell({
               </Link>
             )}
             <button
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-0 bg-transparent text-[#dce2ea] transition-colors hover:bg-[#34465c] ${collapsed ? "" : "absolute right-1 top-[18px] z-10 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"}`}
+              type="button"
+              aria-label="Close menu"
+              onClick={() => setMobileNavOpen(false)}
+              className="grid h-10 w-10 place-items-center rounded-md hover:bg-[#34465c] lg:hidden"
+            >
+              <X size={20} />
+            </button>
+            <button
+              className={`hidden lg:flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-0 bg-transparent text-[#dce2ea] transition-colors hover:bg-[#34465c] ${collapsed ? "" : "absolute right-1 top-[18px] z-10 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"}`}
               onClick={() => setCollapsed((value) => !value)}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               title={collapsed ? "Expand" : "Collapse"}
@@ -643,12 +699,33 @@ export default function AppShell({
           </button>
         </aside>
 
+        {mobileNavOpen && !settingsPage && (
+          <button
+            type="button"
+            aria-label="Close navigation"
+            className="fixed inset-0 z-[10000] bg-slate-950/45 lg:hidden"
+            onClick={() => setMobileNavOpen(false)}
+          />
+        )}
+
         <div data-app-shell-content className="relative flex min-w-0 flex-1 flex-col">
           <div
             data-app-shell-toolbar
-            className="flex min-h-[64px] shrink-0 items-center gap-5 border-b border-[#dce2ea] bg-white px-7"
+            className="flex min-h-[64px] shrink-0 items-center border-b border-[#dce2ea] bg-white flex-wrap gap-2 px-3 py-2 lg:flex-nowrap lg:gap-5 lg:px-7 lg:py-0"
           >
-            <div className="min-w-[170px] shrink-0">
+            {!settingsPage && (
+              <button
+                type="button"
+                aria-label="Open navigation"
+                aria-controls="workspace-navigation"
+                aria-expanded={mobileNavOpen}
+                onClick={() => { setCollapsed(false); setMobileNavOpen(true); }}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#dce2ea] text-[#263445] lg:hidden"
+              >
+                <Menu size={20} />
+              </button>
+            )}
+            <div className="min-w-0 flex-1 lg:max-w-[240px] [&>*]:truncate">
               <h1 className="m-0 text-[18px] font-semibold leading-5 text-[#202b38]">
                 {toolbarTitle}
               </h1>
@@ -656,7 +733,7 @@ export default function AppShell({
                 <div className="mt-0.5 text-[12px] text-[#6285a8]">{toolbarSubtitle}</div>
               )}
             </div>
-            <label className="mx-auto flex h-[38px] w-full max-w-[460px] items-center gap-2 rounded-md border border-[#dce2ea] bg-[#f3f5f8] px-3 text-[#6285a8]">
+            <label className="mx-auto flex min-w-0 lg:flex-1 h-[38px] w-full lg:max-w-[460px] items-center gap-2 rounded-md border border-[#dce2ea] bg-[#f3f5f8] px-3 text-[#6285a8] order-last lg:order-none">
               <Search size={16} aria-hidden="true" />
               <input
                 type="text"
@@ -670,7 +747,7 @@ export default function AppShell({
                     `/workspace/transactions${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`,
                   );
                 }}
-                className="w-full border-0 bg-transparent text-[13px] text-[#202b38] outline-none placeholder:text-[#64748b]"
+                className="min-w-0 w-full border-0 bg-transparent text-[13px] text-[#202b38] outline-none placeholder:text-[#64748b]"
               />
               <button
                 type="button"
@@ -684,18 +761,19 @@ export default function AppShell({
             {!toolbarEntryKind && !readOnlyPlansPage && (
               <button
                 type="button"
+                aria-label="Add Sale"
                 onClick={() => openTransactionEntry("sale")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#47698c] bg-[#47698c] px-4 py-[9px] text-[12px] font-semibold text-white transition-colors hover:bg-[#3c5b7b]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#47698c] bg-[#47698c] px-2 lg:px-4 py-[9px] text-[12px] font-semibold text-white transition-colors hover:bg-[#3c5b7b]"
               >
                 <Plus size={15} strokeWidth={2.5} aria-hidden="true" />
-                <span>Add Sale</span>
+                <span className="hidden lg:inline">Add Sale</span>
               </button>
             )}
             {!toolbarEntryKind && !readOnlyPlansPage && (
               <button
                 type="button"
                 onClick={() => openTransactionEntry("purchase")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#47698c] bg-white px-4 py-[9px] text-[12px] font-semibold text-[#47698c] transition-colors hover:bg-[#f3f5f8]"
+                className="hidden lg:inline-flex items-center justify-center gap-1.5 rounded-md border border-[#47698c] bg-white px-4 py-[9px] text-[12px] font-semibold text-[#47698c] transition-colors hover:bg-[#f3f5f8]"
               >
                 <Plus size={15} strokeWidth={2.5} aria-hidden="true" />
                 <span>Add Purchase</span>
@@ -717,7 +795,7 @@ export default function AppShell({
                   />
                 </button>
                 {quickOpen && (
-                  <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-[min(760px,85vw)] rounded-lg border border-[#dce2ea] bg-white p-5 shadow-[0_12px_35px_rgba(32,43,56,0.16)]">
+                  <div className="absolute right-0 top-[calc(100%+10px)] z-50 max-h-[70dvh] overflow-auto w-[min(760px,85vw)] rounded-lg border border-[#dce2ea] bg-white p-5 shadow-[0_12px_35px_rgba(32,43,56,0.16)]">
                     <div className="grid gap-6 sm:grid-cols-3">
                       {[
                         {
@@ -796,13 +874,13 @@ export default function AppShell({
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="inline-flex h-[38px] shrink-0 items-center justify-center rounded-md border border-[#dce2ea] bg-white px-4 text-[12px] font-medium text-[#202b38] transition-colors hover:bg-[#f3f5f8]"
+                className="hidden lg:inline-flex h-[38px] shrink-0 items-center justify-center rounded-md border border-[#dce2ea] bg-white px-4 text-[12px] font-medium text-[#202b38] transition-colors hover:bg-[#f3f5f8]"
               >
                 Logout
               </button>
             )}
           </div>
-          <main className="min-h-0 flex-1 overflow-hidden">
+          <main className="min-h-0 flex-1 overflow-auto">
             {subscription?.isReadOnly && !isSuperAdmin && path !== "/workspace/plans" && (
               <div className="flex items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-5 py-2 text-xs text-amber-900">
                 <span>

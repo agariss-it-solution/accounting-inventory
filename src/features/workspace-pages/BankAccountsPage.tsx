@@ -1117,7 +1117,7 @@ export default function BankAccountsPage() {
           </div>
         </section>
       ) : (
-        <section className="flex min-h-0 flex-1 gap-3 overflow-hidden p-3">
+        <section className="account-panes flex min-h-0 flex-1 gap-3 overflow-hidden p-3">
           <aside className="flex w-[310px] shrink-0 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white">
             <div className="flex items-center justify-between px-3 pt-3">
               <h2 className="m-0 text-sm font-semibold">Banks</h2>

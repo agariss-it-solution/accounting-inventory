@@ -159,7 +159,7 @@ export default function EstimatesPage({
     });
   };
   return (
-    <main className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f3f5f8] p-3 text-[#202b38]">
+    <main className="flex h-full min-h-0 flex-col overflow-y-auto bg-[#f3f5f8] p-3 text-[#202b38]">
       <section className="flex shrink-0 items-center px-1 pb-2">
         <div>
           <h1 className="m-0 text-lg font-semibold">{title}</h1>
@@ -240,17 +240,17 @@ export default function EstimatesPage({
           ))}
         </div>
       </section>
-      <section className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white">
-        <div className="flex shrink-0 items-center justify-between border-b border-[#dce2ea] px-4 py-2.5">
+      <section className="mt-3 flex min-h-[360px] flex-1 flex-col overflow-hidden rounded-md border border-[#dce2ea] bg-white">
+        <div className="flex shrink-0 flex-wrap gap-2 items-center justify-between border-b border-[#dce2ea] px-4 py-2.5">
           <h2 className="m-0 text-sm font-semibold">Transactions</h2>
-          <div className="flex items-center gap-2">
-            <label className="flex h-9 items-center rounded-md border border-[#dce2ea] px-2">
+          <div className="flex max-w-full flex-wrap items-center gap-2">
+            <label className="flex min-w-0 flex-auto h-9 items-center rounded-md border border-[#dce2ea] px-2">
               <Search size={18} className="text-slate-400" />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search"
-                className="w-40 border-0 px-2 text-sm outline-none"
+                className="min-w-0 w-40 border-0 px-2 text-sm outline-none"
               />
             </label>
             <button

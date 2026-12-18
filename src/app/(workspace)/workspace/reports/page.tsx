@@ -105,12 +105,12 @@ export default function Reports() {
   return (
     <main
       data-reports-page
-      className="flex h-full min-h-0 w-full gap-3 overflow-hidden bg-[#f3f5f8] p-3 text-[#202b38] [&_table]:text-sm [&_table_thead]:text-sm [&_table_thead]:font-semibold"
+      className="flex h-full min-h-0 w-full gap-3 overflow-hidden bg-[#f3f5f8] p-3 text-[#202b38] flex-col overflow-y-auto lg:flex-row lg:overflow-y-hidden [&_table]:text-sm [&_table_thead]:text-sm [&_table_thead]:font-semibold"
     >
       <aside
         data-print-hide
         aria-label="Reports menu"
-        className="h-full w-[260px] shrink-0 overflow-y-auto rounded-md border border-[#dce2ea] bg-white shadow-sm"
+        className="lg:h-full lg:w-[260px] shrink-0 overflow-y-auto rounded-md border border-[#dce2ea] bg-white shadow-sm max-h-48 w-full lg:max-h-none"
       >
         {reportGroups.map((group) => (
           <section key={group.title} className="py-1">
@@ -137,7 +137,7 @@ export default function Reports() {
       <section
         data-report-content
         aria-label={`${selectedReport} report`}
-        className="min-w-0 flex-1 overflow-hidden rounded-md border border-[#dce2ea] bg-white shadow-sm"
+        className="min-w-0 flex-1 overflow-hidden rounded-md border border-[#dce2ea] bg-white shadow-sm min-h-[600px] lg:min-h-0"
       >
         {reportsReady && selectedReport === "Sale" && <SalesReport key="sale-report" kind="sale" />}
         {reportsReady && selectedReport === "Purchase" && (

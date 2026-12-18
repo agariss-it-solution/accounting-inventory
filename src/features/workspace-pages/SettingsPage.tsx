@@ -886,25 +886,25 @@ export default function SettingsPage() {
   }
 
   return (
-    <main className="flex h-full min-h-0 bg-[#f8f8f8] text-[#101828]">
-      <aside className="flex w-[320px] shrink-0 flex-col bg-[#202b38] text-white">
+    <main className="flex h-full min-h-0 bg-[#f8f8f8] text-[#101828] flex-col lg:flex-row">
+      <aside className="flex w-full shrink-0 flex-col bg-[#202b38] text-white lg:w-[320px]">
         <div className="flex h-[58px] items-center px-4">
           <h1 className="m-0 text-[21px] font-semibold">Settings</h1>
         </div>
-        <nav className="min-h-0 flex-1 overflow-auto p-1">
+        <nav className="min-h-0 flex-1 overflow-auto p-1 flex gap-1 lg:block">
           {visibleSections.map((section) => (
             <button
               type="button"
               key={section}
               onClick={() => setActiveSection(section)}
-              className={`mb-1 h-12 w-full rounded px-4 text-left text-[12px] font-semibold transition-colors ${activeSection === section ? "bg-[#3b5875] text-white" : "text-[#dce2ea] hover:bg-[#34465c]"}`}
+              className={`mb-1 h-12 lg:w-full rounded px-4 text-left text-[12px] font-semibold transition-colors shrink-0 ${activeSection === section ? "bg-[#3b5875] text-white" : "text-[#dce2ea] hover:bg-[#34465c]"}`}
             >
               {section}
             </button>
           ))}
         </nav>
       </aside>
-      <section className="flex min-w-0 flex-1 flex-col">
+      <section className="flex min-w-0 flex-1 flex-col min-h-0">
         <header className="flex h-[52px] shrink-0 items-center justify-end border-b border-[#e2e2e2] bg-[#f3f5f8] px-6">
           <span
             aria-live="polite"
@@ -927,7 +927,7 @@ export default function SettingsPage() {
             <X size={19} />
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-auto px-6 py-5">
+        <div className="min-h-0 flex-1 overflow-auto px-3 py-4 md:px-6 md:py-5">
           {activeSection === "GENERAL" ? (
             <div className="grid grid-cols-1 gap-x-8 gap-y-7 xl:grid-cols-3">
               <Card title="Application">

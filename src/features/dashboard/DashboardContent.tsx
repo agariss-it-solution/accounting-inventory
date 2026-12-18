@@ -187,8 +187,10 @@ export default function DashboardContent() {
   const hasClippedSales = secondHighestSales > 0 && peakSales > secondHighestSales * 4;
   const chartMax = hasClippedSales ? secondHighestSales * 1.25 : peakSales;
   const scaleSales = (value: number) => Math.min(Math.max(0, value), chartMax) / Math.max(1, chartMax);
-  const formatAxisValue = (value: number) => value >= 1_000_000_000 ? `${(value / 1_000_000_000).toFixed(1)}B` : value >= 10_000_000 ? `${(value / 10_000_000).toFixed(1)}Cr` : value >= 100_000 ? `${(value / 100_000).toFixed(1)}L` : value >= 1_000 ? `${(value / 1_000).toFixed(value >= 100_000 ? 0 : 1)}k` : Math.round(value).toString();
+  const formatAxisValue = (value: number) => value >= 1_000_000_000 ? `${(value / 1_000_000_000).toFixed(1)}B` : value >= 10_000_000 ? `${(value / 10_000_000).toFixed(1)}Cr` : value >= 100_000 ? `${(value / 100_000).toFixed(1)}L` : value >= 1_000 ? `${(value / 1_000).toFixed(value >= 100_000 ? 0 : 1)}k` : Number(value.toFixed(2)).toString();
   const yLabels = [chartMax, chartMax * .75, chartMax * .5, chartMax * .25, 0].map((value, index) => `${formatAxisValue(value)}${index === 0 && hasClippedSales ? "+" : ""}`);
+  const labelCount = Math.max(2, Math.min(7, Math.floor(chartUnitScale * 1000 / 72)));
+  const labelStep = Math.ceil((summary.points.length - 1) / (labelCount - 1));
   const chartCoordinates = summary.points.map((point, index) => {
     const x = summary.points.length === 1 ? 0 : (index / (summary.points.length - 1)) * 1000;
     return { x, y: chartViewHeight - scaleSales(point.value) * (chartViewHeight - 2), clipped: point.value > chartMax };
@@ -243,8 +245,8 @@ export default function DashboardContent() {
   const visibleWidgets = [...positionWidgets, ...optionalWidgets.filter((widget) => extraWidgets.includes(widget.id))];
 
   return (
-    <main className="h-full min-h-0 overflow-hidden bg-[#f1f4f8] p-3 text-[#1f2937] sm:px-5 sm:py-3 xl:px-6 max-[700px]:p-1.5">
-      <div className="mx-auto flex h-full min-h-0 max-w-[1600px] min-w-0 flex-col gap-3 max-[700px]:gap-1.5">
+    <main className="h-full min-h-0 overflow-y-auto bg-[#f1f4f8] p-2.5 text-[#1f2937] sm:px-5 sm:py-3 xl:px-6">
+      <div className="mx-auto flex min-h-full max-w-[1600px] min-w-0 flex-col gap-3">
         <section className="shrink-0" aria-label="Business position">
           <div className="mb-2 flex items-center justify-between gap-3">
             <h2 className="m-0 text-[15px] font-semibold text-[#24364b]">Business position</h2>
@@ -262,16 +264,16 @@ export default function DashboardContent() {
               </div>}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 xl:grid-cols-5">
-          {visibleWidgets.map(({ id, title, value, note, icon, href }) => <article key={id} className="flex min-h-[92px] items-center gap-3 rounded-lg border border-[#dce2ea] bg-white px-3.5 py-3 shadow-sm">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-2.5">
+          {visibleWidgets.map(({ id, title, value, note, icon, href }) => <article key={id} className="flex min-w-0 items-center gap-3 rounded-lg border border-[#dce2ea] bg-white px-3.5 py-3 shadow-sm">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg  text-[#315f83]"><DashboardIcon name={icon} /></span>
-            <div className="min-w-0"><span className="block text-[13px] text-[#62748b]">{title}</span><strong className="mt-1 block whitespace-normal break-words text-[18px] font-bold leading-tight text-[#1f2937]">{loading ? "Loading…" : value}</strong>{href ? <Link href={href} className="mt-1 block truncate text-[12px] font-medium text-[#315f83] hover:underline">{note}</Link> : <span className="mt-1 block truncate text-[12px] text-[#62748b]">{note}</span>}</div>
+            <div className="min-w-0"><span className="block text-[13px] text-[#62748b]">{title}</span><strong className="mt-1 block overflow-x-auto whitespace-nowrap text-[18px] font-bold leading-tight text-[#1f2937]">{loading ? "Loading…" : value}</strong>{href ? <Link href={href} className="mt-1 block text-[12px] font-medium text-[#315f83] hover:underline">{note}</Link> : <span className="mt-1 block truncate text-[12px] text-[#62748b]">{note}</span>}</div>
           </article>)}
           </div>
         </section>
 
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <section className="flex min-h-[170px] flex-1 flex-col overflow-hidden rounded-lg border border-[#dce2ea] bg-white px-5 pb-3 pt-3 shadow-sm max-[700px]:min-h-[100px]">
+        <div className="flex min-w-0 flex-auto flex-col">
+        <section className="flex flex-auto flex-col overflow-hidden rounded-lg border border-[#dce2ea] bg-white px-3 pb-3 pt-3 shadow-sm sm:px-5">
           <div className="flex flex-wrap items-start justify-between gap-3 shrink-0">
             <div>
               <span className="block text-[13px] text-[#62748b]">Total Sale</span>
@@ -285,15 +287,15 @@ export default function DashboardContent() {
               </div>
               {/* {hasClippedSales && <span className="mt-1 block text-[12px] text-[#62748b]">Highest point marked above scale; hover for exact value</span>} */}
             </div>
-            <div role="tablist" aria-label="Sales chart period" className="flex max-w-full flex-wrap gap-0.5 rounded-md border border-[#dce2ea] bg-[#f1f3f6] p-1">
+            <div role="tablist" aria-label="Sales chart period" className="grid w-full max-w-full grid-cols-3 sm:flex sm:w-auto sm:flex-wrap gap-0.5 rounded-md border border-[#dce2ea] bg-[#f1f3f6] p-1">
               {[["This Week", "This Week"], ["This Month", "This Month"], ["Last Month", "Last Month"], ["Quarter", "This Quarter"], ["Half Year", "Half Year"], ["This Year", "This Year"]].map(([label, value]) => (
-                <button key={value} type="button" role="tab" aria-selected={period === value} onClick={() => setPeriod(value)} className={`rounded px-2.5 py-1.5 text-[12px] font-medium transition-colors ${period === value ? "bg-[#315f83] text-white shadow-sm" : "text-[#62748b] hover:bg-white"}`}>
+                <button key={value} type="button" role="tab" aria-selected={period === value} onClick={() => setPeriod(value)} className={`rounded min-h-10 py-1.5 sm:min-h-0 sm:px-2.5 text-[12px] font-medium transition-colors ${period === value ? "bg-[#315f83] text-white shadow-sm" : "text-[#62748b] hover:bg-white"}`}>
                   {label}
                 </button>
               ))}
             </div>
           </div>
-          <div className="mt-3 flex min-h-0 flex-1">
+          <div className="mt-3 flex min-h-[220px] flex-auto gap-3">
             <div className="flex w-10 shrink-0 flex-col justify-between pb-7 pt-2 text-right text-[12px] text-[#62748b]">
               {yLabels.map((label, index) => (
                 <span key={`axis-label-${index}`}>{label}</span>
@@ -308,7 +310,7 @@ export default function DashboardContent() {
               {activePoint && (
                 <div
                   className="pointer-events-none absolute z-20 rounded-md bg-[#26384b] px-2.5 py-1.5 text-center text-[12px] font-semibold leading-4 text-white shadow-md"
-                  style={{ left: `${activePointX}%`, top: `${activePointY}%`, opacity: tooltipVisible ? 1 : 0, transform: `translate(-50%, ${tooltipVisible ? "-100%" : "calc(-100% + 5px)"}) scale(${tooltipVisible ? 1 : 0.96})`, willChange: "left, top, transform, opacity", transition: "opacity 180ms ease, transform 210ms cubic-bezier(0.22, 1, 0.36, 1)" }}
+                  style={{ left: `clamp(72px, ${activePointX}%, 100% - 72px)`, top: `${activePointY}%`, opacity: tooltipVisible ? 1 : 0, transform: `translate(-50%, ${tooltipVisible ? "-100%" : "calc(-100% + 5px)"}) scale(${tooltipVisible ? 1 : 0.96})`, willChange: "left, top, transform, opacity", transition: "opacity 180ms ease, transform 210ms cubic-bezier(0.22, 1, 0.36, 1)" }}
                 >
                   <span className="block whitespace-nowrap">{activePoint.label}</span>
                   <span className="block whitespace-nowrap">{money(activePoint.value)}</span>
@@ -322,7 +324,7 @@ export default function DashboardContent() {
                 preserveAspectRatio="none"
                 role="img"
                 aria-label="Sales chart"
-                onMouseMove={updateHoveredPoint}
+                onPointerMove={updateHoveredPoint} onPointerDown={updateHoveredPoint}
                 onMouseLeave={() => {
                   hoveredPointRef.current = null;
                   setTooltipVisible(false);
@@ -373,7 +375,7 @@ export default function DashboardContent() {
                 {chartCoordinates.map((point, index) => point.clipped ? <text key={`sales-clipped-${index}`} x={point.x} y={Math.max(12 / chartUnitScale, point.y - 7 / chartUnitScale)} textAnchor="middle" fill="#26384b" fontSize={12 / chartUnitScale} fontWeight="700">↑</text> : null)}
               </svg>
               <div className="absolute inset-x-0 bottom-0 flex justify-between text-[12px] text-[#62748b]">
-                {summary.points.filter((_, index) => index === 0 || index === summary.points.length - 1 || index % Math.max(1, Math.floor(summary.points.length / 7)) === 0).map((point, index) => (
+                {summary.points.filter((_, index) => index === 0 || index === summary.points.length - 1 || index % labelStep === 0).map((point, index) => (
                   <span key={`chart-label-${point.label}-${index}`}>{point.label}</span>
                 ))}
               </div>
@@ -395,24 +397,24 @@ export default function DashboardContent() {
               </div>
               <div className="mt-5 grid grid-cols-2 gap-2 border-t border-[#e8ddca] pt-3">
                 <div className="rounded-md bg-[#f7f2e8] px-2.5 py-2"><span className="block text-[10px] text-[#71806e]">Invoices</span><strong className="mt-0.5 block text-[14px]">{loading ? "—" : salesDetails.invoices.toLocaleString("en-IN")}</strong></div>
-                <div className="rounded-md bg-[#f7f2e8] px-2.5 py-2"><span className="block text-[10px] text-[#71806e]">Received</span><strong className="mt-0.5 block truncate text-[12px]">{loading ? "—" : money(salesDetails.received)}</strong></div>
-                <div className="col-span-2 rounded-md bg-[#edf3eb] px-2.5 py-2"><span className="block text-[10px] text-[#71806e]">Outstanding balance</span><strong className="mt-0.5 block truncate text-[12px]">{loading ? "—" : money(salesDetails.outstanding)}</strong></div>
+                <div className="rounded-md bg-[#f7f2e8] px-2.5 py-2"><span className="block text-[10px] text-[#71806e]">Received</span><strong className="mt-0.5 block text-[12px]">{loading ? "—" : money(salesDetails.received)}</strong></div>
+                <div className="col-span-2 rounded-md bg-[#edf3eb] px-2.5 py-2"><span className="block text-[10px] text-[#71806e]">Outstanding balance</span><strong className="mt-0.5 block text-[12px]">{loading ? "—" : money(salesDetails.outstanding)}</strong></div>
               </div>
             </div>
           </div>
         </section> */}
         </div>
 
-          <section className="flex min-h-[150px] flex-1 flex-col overflow-hidden rounded-lg border border-[#dce2ea] bg-white px-5 pb-3 pt-3 shadow-sm max-[700px]:min-h-[100px]">
+          <section className="flex flex-col overflow-hidden rounded-lg border border-[#dce2ea] bg-white px-3 pb-3 pt-3 shadow-sm sm:px-5">
           <div className="flex items-center justify-between border-b border-[#e2e8f0] pb-3">
             <div>
               <h2 className="m-0 text-[15px] font-semibold text-[#24364b]">Recent transactions</h2>
               <p className="mb-0 mt-1 text-[13px] text-[#62748b]">Latest activity across your business</p>
             </div>
-            <Link href="/workspace/transactions" className="text-[13px] font-medium text-[#315f83] no-underline hover:underline">View all</Link>
+            <Link href="/workspace/transactions" className="shrink-0 text-[13px] font-medium text-[#315f83] no-underline hover:underline">View all</Link>
           </div>
           <div className="mt-2 min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
+            <table className="recent-transactions w-full min-w-[640px] border-collapse text-left text-[13px]">
               <thead className="bg-[#f1f4f8] text-[13px] uppercase tracking-wide text-[#52647a]">
                 <tr>
                   {["Invoice No.", "Party", "Type", "Amount", "Status"].map((label) => <th key={label} className="px-3 py-2.5 font-semibold">{label}</th>)}

@@ -153,12 +153,12 @@ export default function AddPartyModal({
 
   return (
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/40 p-2 sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex w-full max-w-[1200px] max-h-[94vh] flex-col overflow-hidden rounded-lg border border-[#eadcc8] bg-[#f4f0e7] shadow-2xl">
+      <div className="flex w-full max-w-[1200px] max-h-[calc(100dvh-16px)] flex-col overflow-hidden rounded-lg border border-[#eadcc8] bg-[#f4f0e7] shadow-2xl sm:max-h-[94vh]">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#eadcc8] bg-white px-6 py-4 sm:px-7">
           <h2 className="m-0 text-lg font-semibold text-[#183d39]">{partyToEdit ? "Edit Party" : "Add Party"}</h2>

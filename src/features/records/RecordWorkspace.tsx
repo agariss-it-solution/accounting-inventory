@@ -214,7 +214,7 @@ export default function RecordWorkspace({
         </button>
       </div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <label className="flex h-10 min-w-[230px] flex-1 items-center gap-2 rounded-md border border-[#dce2ea] bg-white px-3 text-[#6285a8] shadow-sm">
+        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-[#dce2ea] bg-white px-3 text-[#6285a8] shadow-sm sm:min-w-[230px]">
           <span aria-hidden="true">⌕</span>
           <input
             className="min-w-0 flex-1 border-0 bg-transparent text-sm text-[#202b38] outline-none placeholder:text-[#9aa6b8]"

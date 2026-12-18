@@ -154,7 +154,7 @@ export default function PaymentReceiptPreview({
   };
   return (
     <main className="min-h-[calc(100vh-64px)] bg-[#f3f5f8] print:bg-white">
-      <header className="flex items-center justify-between border-b border-[#dce2ea] bg-white px-5 py-3 print:hidden">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dce2ea] bg-white px-3 py-3 sm:px-5 print:hidden">
         <div>
           <button
             onClick={() => router.push(`/workspace/${resource}`)}
@@ -164,7 +164,7 @@ export default function PaymentReceiptPreview({
           </button>
           <h1 className="mt-2 text-xl font-semibold text-[#202b38]">Preview</h1>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2 sm:gap-3">
           <button
             onClick={download}
             className="flex items-center gap-2 rounded border border-[#47698c] px-4 py-2 text-sm font-semibold text-[#47698c]"
@@ -180,8 +180,8 @@ export default function PaymentReceiptPreview({
           </button>
         </div>
       </header>
-      <section className="p-4 sm:p-6 print:p-0">
-        <article className="mx-auto min-h-[720px] max-w-[1050px] bg-white p-4 text-sm text-[#202b38] shadow-md print:min-h-0 print:max-w-none print:p-0 print:shadow-none">
+      <section className="overflow-x-auto p-3 sm:p-6 print:overflow-visible print:p-0">
+        <article className="mx-auto min-h-[720px] min-w-[700px] max-w-[1050px] bg-white p-4 text-sm text-[#202b38] shadow-md print:min-h-0 print:min-w-0 print:max-w-none print:p-0 print:shadow-none">
           <h2 className="mb-2 border border-[#202b38] py-1 text-center text-sm font-bold text-[#202b38]">
             Payment {isOut ? "Voucher" : "Receipt"}
           </h2>

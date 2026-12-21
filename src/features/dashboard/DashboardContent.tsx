@@ -267,7 +267,7 @@ export default function DashboardContent() {
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-2.5">
           {visibleWidgets.map(({ id, title, value, note, icon, href }) => <article key={id} className="flex min-w-0 items-center gap-3 rounded-lg border border-[#dce2ea] bg-white px-3.5 py-3 shadow-sm">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg  text-[#315f83]"><DashboardIcon name={icon} /></span>
-            <div className="min-w-0"><span className="block text-[13px] text-[#62748b]">{title}</span><strong className="mt-1 block overflow-x-auto whitespace-nowrap text-[18px] font-bold leading-tight text-[#1f2937]">{loading ? "Loading…" : value}</strong>{href ? <Link href={href} className="mt-1 block text-[12px] font-medium text-[#315f83] hover:underline">{note}</Link> : <span className="mt-1 block truncate text-[12px] text-[#62748b]">{note}</span>}</div>
+            <div className="min-w-0"><span className="block text-[13px] text-[#62748b]">{title}</span><strong className="mt-1 block break-words text-[18px] font-bold leading-tight text-[#1f2937]">{loading ? "Loading…" : value}</strong>{href ? <Link href={href} className="mt-1 block text-[12px] font-medium text-[#315f83] hover:underline">{note}</Link> : <span className="mt-1 block truncate text-[12px] text-[#62748b]">{note}</span>}</div>
           </article>)}
           </div>
         </section>

@@ -116,10 +116,43 @@ export default function AppShell({
   const [planRequestMessage, setPlanRequestMessage] = useState("");
   const [subscriptionChecked, setSubscriptionChecked] = useState(false);
   const [businessReadOnly, setBusinessReadOnly] = useState(false);
+  const [trialClock, setTrialClock] = useState(0);
+  const [trialPopoverOpen, setTrialPopoverOpen] = useState(false);
+  const autoOpenedTrialBusinessId = useRef<string | null>(null);
   const quickMenuRef = useRef<HTMLDivElement>(null);
   const activeWorkspaceRequests = useRef(0);
   const awaitingWorkspaceData = useRef(true);
   const workspaceLoadTimer = useRef<number | null>(null);
+  useEffect(() => {
+    setTrialClock(Date.now());
+    const timer = window.setInterval(() => setTrialClock(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const trialExpiresAt = subscription?.isTrial ? new Date(subscription.expiresAt).getTime() : NaN;
+  const trialRemainingMs = trialExpiresAt - trialClock;
+  const trialDaysLeft = subscription?.isTrial && Number.isFinite(trialExpiresAt) && trialClock > 0
+    ? subscription.status === "EXPIRED" || trialRemainingMs <= 0
+      ? 0
+      : Math.min(subscription.durationDays, Math.ceil(trialRemainingMs / 86_400_000))
+    : null;
+  const trialReminder = trialDaysLeft === null
+    ? null
+    : `${trialDaysLeft} ${trialDaysLeft === 1 ? "day" : "days"} left`;
+  useEffect(() => {
+    if (!businessId || !trialReminder || autoOpenedTrialBusinessId.current === businessId) return;
+    autoOpenedTrialBusinessId.current = businessId;
+    setCollapsed(false);
+    if (window.matchMedia("(max-width: 1023px)").matches) setMobileNavOpen(true);
+    setTrialPopoverOpen(true);
+  }, [businessId, trialReminder]);
+  useEffect(() => {
+    if (!trialPopoverOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setTrialPopoverOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [trialPopoverOpen]);
   const openTransactionEntry = (kind: QuickEntryKind) => {
     setQuickOpen(false);
     setCollapsed(false);
@@ -673,30 +706,54 @@ export default function AppShell({
             })}
           </nav>
 
-          <button
-            type="button"
-            onClick={() => router.push("/workspace/settings")}
-            className={`mx-2 mb-2 mt-3 flex min-h-9 shrink-0 items-center gap-2 rounded-lg border-0 bg-[#263445] px-3 text-left text-[12px] font-medium text-white transition-colors hover:bg-[#34465c] ${collapsed ? "justify-center px-0" : ""}`}
-          >
-            <span className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full bg-white text-[12px] text-[#47698c]">
-              {businessName?.[0]?.toUpperCase() || "V"}
-            </span>
-            {!collapsed && (
-              <>
-                <span className="min-w-0 flex-1 truncate">{businessName || "My Account"}</span>
-                <span>›</span>
-                <span
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    void logout();
-                  }}
-                  className="font-bold"
-                >
-                  Logout
-                </span>
-              </>
+          <div className={`relative z-10 mx-2 mb-2 mt-3 shrink-0 rounded-lg bg-[#263445] px-3 py-2 text-[12px] font-medium text-white ${collapsed ? "px-0" : ""}`}>
+            {trialPopoverOpen && trialReminder && (
+              <div
+                role="dialog"
+                aria-labelledby="trial-reminder-title"
+                className="absolute bottom-full left-0 mb-2 w-full rounded-lg border border-amber-200 bg-white p-3 text-[#202b38] shadow-xl"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h2 id="trial-reminder-title" className="text-xs font-semibold">Free trial</h2>
+                  <button
+                    type="button"
+                    aria-label="Close trial reminder"
+                    onClick={() => setTrialPopoverOpen(false)}
+                    className="rounded px-1 text-slate-500 hover:bg-slate-100"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <p className="mt-2 text-lg font-bold text-[#47698c]">{trialReminder}</p>
+              </div>
             )}
-          </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (subscription?.isTrial) {
+                    setCollapsed(false);
+                    setTrialPopoverOpen(true);
+                  } else {
+                    router.push("/workspace/settings");
+                  }
+                }}
+                className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                aria-label={subscription?.isTrial ? "View trial days remaining" : "Open settings"}
+              >
+                <span className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full bg-white text-[12px] text-[#47698c]">
+                  {businessName?.[0]?.toUpperCase() || "V"}
+                </span>
+                {!collapsed && <span className="min-w-0 flex-1 truncate">{businessName || "My Account"}</span>}
+                {!collapsed && <span aria-hidden="true">›</span>}
+              </button>
+              {!collapsed && (
+                <button type="button" onClick={() => void logout()} className="shrink-0 font-bold hover:underline">
+                  Logout
+                </button>
+              )}
+            </div>
+          </div>
         </aside>
 
         {mobileNavOpen && !settingsPage && (

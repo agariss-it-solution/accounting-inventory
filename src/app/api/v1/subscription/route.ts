@@ -18,6 +18,7 @@ export async function GET(request: Request) {
       plan: subscription.plan,
       startsAt: subscription.startsAt,
       expiresAt: subscription.expiresAt,
+      isTrial: subscription.status === "TRIAL" || subscription.plan.name === "Free Trial",
       isReadOnly: subscription.isReadOnly,
       isSuperAdmin: isSuperAdminEmail(user.email),
     },

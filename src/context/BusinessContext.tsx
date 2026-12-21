@@ -17,7 +17,7 @@ interface BusinessContextType {
   businessId: string;
   firmId: string;
   isSuperAdmin: boolean;
-  subscription: { status: string; planName: string; expiresAt: string; isReadOnly: boolean } | null;
+  subscription: { status: string; planName: string; expiresAt: string; durationDays: number; isTrial: boolean; isReadOnly: boolean } | null;
   settings: Record<string, unknown>;
   updateSettings: (settings: Record<string, unknown>) => void;
 }
@@ -75,6 +75,8 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
               status: subscriptionResult.data.status,
               planName: subscriptionResult.data.plan?.name || "No plan",
               expiresAt: subscriptionResult.data.expiresAt,
+              durationDays: subscriptionResult.data.plan?.durationDays || 14,
+              isTrial: Boolean(subscriptionResult.data.isTrial || subscriptionResult.data.status === "TRIAL" || subscriptionResult.data.plan?.name === "Free Trial"),
               isReadOnly: Boolean(subscriptionResult.data.isReadOnly) && !data.isSuperAdmin,
             });
           }
@@ -109,6 +111,8 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
               status: subscriptionResult.data.status,
               planName: subscriptionResult.data.plan?.name || "No plan",
               expiresAt: subscriptionResult.data.expiresAt,
+              durationDays: subscriptionResult.data.plan?.durationDays || 14,
+              isTrial: Boolean(subscriptionResult.data.isTrial || subscriptionResult.data.status === "TRIAL" || subscriptionResult.data.plan?.name === "Free Trial"),
               isReadOnly: Boolean(subscriptionResult.data.isReadOnly) && !data.isSuperAdmin,
             });
           }

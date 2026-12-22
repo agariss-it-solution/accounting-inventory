@@ -1,0 +1,910 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes workspace-progress {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(300%); }
+}
+
+/* Keep the page stationary while the party form is open. The form's own
+   scroll area remains independent, including at its top and bottom edges. */
+html.party-modal-scroll-locked,
+html.party-modal-scroll-locked body,
+html.party-modal-scroll-locked [data-app-shell-content] > main {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+html.party-modal-scroll-locked body {
+  position: fixed;
+  top: var(--party-scroll-top, 0px);
+  left: var(--party-scroll-left, 0px);
+  width: 100%;
+}
+
+.vf-custom-select-wrap { display: contents; }
+button.vf-custom-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+button.vf-custom-select-trigger:focus-visible {
+  outline: none;
+  border-color: #47698c;
+  box-shadow: 0 0 0 3px rgb(71 105 140 / 16%);
+}
+button.vf-custom-select-trigger:disabled { cursor: not-allowed; opacity: .58; }
+.vf-custom-select-chevron { flex: none; color: #64748b; transition: transform 140ms ease; }
+.vf-custom-select-chevron.is-open { transform: rotate(180deg); }
+.vf-native-select {
+  position: fixed !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.vf-custom-select-menu {
+  position: fixed;
+  z-index: 50000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #d7e0ea;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgb(22 42 66 / 20%), 0 2px 6px rgb(22 42 66 / 8%);
+  color: #263445;
+  animation: vf-select-enter 110ms ease-out;
+}
+.vf-custom-select-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 8px 4px;
+  padding: 0 10px;
+  border: 1px solid #dce2ea;
+  border-radius: 7px;
+  color: #64748b;
+}
+.vf-custom-select-search:focus-within { border-color: #7893b1; box-shadow: 0 0 0 3px rgb(71 105 140 / 10%); }
+.vf-custom-select-search input {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  color: #263445;
+  font-size: 13px;
+}
+.vf-custom-select-search input::placeholder { color: #94a3b8; }
+.vf-custom-select-options { min-height: 0; overflow-y: auto; padding: 4px; outline: 0; overscroll-behavior: contain; }
+.vf-custom-select-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 8px 10px;
+  color: #263445;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.vf-custom-select-option:hover,
+.vf-custom-select-option.is-focused { background: #f1f6fb; }
+.vf-custom-select-option.is-selected { color: #355a7f; font-weight: 600; }
+.vf-custom-select-option.is-selected.is-focused { background: #eaf1f8; }
+.vf-custom-select-option:disabled { color: #9aa5b3; cursor: not-allowed; }
+.vf-custom-select-group { padding: 8px 10px 4px; color: #8491a2; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.vf-custom-select-empty { padding: 14px 10px; color: #8491a2; text-align: center; font-size: 13px; }
+@keyframes vf-select-enter { from { opacity: 0; transform: translateY(-3px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@layer base {
+  html {
+    @apply min-h-full font-sans;
+  }
+
+  body {
+    @apply m-0 min-h-screen bg-[#f3f5f8] text-[#202b38] antialiased;
+    font-family: Inter, Arial, sans-serif;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  select:not([multiple]) {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23536581' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px 16px;
+    padding-right: 34px;
+    accent-color: #47698c;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  select:not([multiple]) option {
+    background-color: #fff;
+    color: #263445;
+  }
+
+  select:not([multiple]) option:checked {
+    background: #47698c linear-gradient(0deg, #47698c 0%, #47698c 100%);
+    color: #fff;
+  }
+
+  select:not([multiple]):focus-visible {
+    outline: none;
+    border-color: #47698c;
+    box-shadow: 0 0 0 3px rgb(71 105 140 / 15%);
+  }
+
+  select:not([multiple]):disabled {
+    cursor: not-allowed;
+    color: #8491a2;
+    background-color: #f3f5f8;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+}
+
+/* Shared slate-blue screen palette. Print output keeps its paper colors. */
+@media screen {
+  /* Keep a consistent, readable grid on data tables throughout the workspace. */
+  table:not([data-no-grid]) {
+    border-collapse: collapse;
+  }
+
+  table:not([data-no-grid]) th,
+  table:not([data-no-grid]) td {
+    border: 1px solid #e1e5ea;
+  }
+
+  [role="dialog"][aria-modal="true"],
+  [role="alertdialog"][aria-modal="true"] {
+    border: 1px solid #dce2ea;
+    border-radius: 12px !important;
+    box-shadow: 0 20px 48px rgba(23, 43, 77, 0.24) !important;
+    color: #202b38;
+  }
+
+  [role="dialog"][aria-modal="true"] h2,
+  [role="alertdialog"][aria-modal="true"] h2 {
+    color: #202b38;
+  }
+
+  [role="dialog"][aria-modal="true"] p,
+  [role="alertdialog"][aria-modal="true"] p {
+    color: #64748b;
+  }
+
+  /* Older confirmation call-sites use a simple heading/body/footer structure.
+     Keep those dialogs visually identical to the current confirmation component
+     until each feature is migrated to the shared component. */
+  [role="alertdialog"][aria-modal="true"] > h2:first-child {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    gap: 8px;
+    margin: 0 !important;
+    padding: 14px 20px !important;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 16px !important;
+    font-weight: 600;
+    color: #202b38 !important;
+  }
+
+  [role="alertdialog"][aria-modal="true"] > h2:first-child::after {
+    content: "Permanent";
+    border-radius: 3px;
+    background: #fef2f2;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #b91c1c;
+  }
+
+  [role="alertdialog"][aria-modal="true"] > h2:first-child + p {
+    margin: 0 !important;
+    padding: 16px 20px !important;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  [role="alertdialog"][aria-modal="true"] > footer:last-child {
+    margin: 0 !important;
+    padding: 12px 20px !important;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  [role="alertdialog"][aria-modal="true"] > footer:last-child button {
+    border-radius: 6px !important;
+    padding: 8px 14px !important;
+    font-size: 14px !important;
+  }
+
+  /* All report views retain their existing data and actions, but share one
+     current-theme report workspace regardless of the report-specific layout. */
+  [data-report-content] > div {
+    background: #f3f5f8 !important;
+    padding: 12px !important;
+    color: #202b38 !important;
+  }
+
+  [data-report-content] > div > section,
+  [data-report-content] > div > header + section,
+  [data-report-content] > div > div:not(:first-child) {
+    border-color: #dce2ea !important;
+    border-radius: 6px;
+  }
+
+  [data-report-content] input,
+  [data-report-content] select {
+    border-color: #dce2ea !important;
+    border-radius: 4px !important;
+    background-color: #fff !important;
+    color: #334155 !important;
+  }
+
+  [data-report-content] table thead {
+    background-color: #f3f5f8 !important;
+    color: #475569 !important;
+  }
+
+  [data-report-content] table th,
+  [data-report-content] table td {
+    border-color: #e2e8f0 !important;
+  }
+
+  [data-report-content] table tbody tr:nth-child(even) {
+    background-color: #f8fafc !important;
+  }
+
+  [data-app-shell] [class~="bg-[#E5E9EF]"],
+  [data-app-shell] [class~="bg-[#f4f0e7]"],
+  [data-app-shell] [class~="bg-[#f7f2e8]"],
+  [data-app-shell] [class~="bg-[#f8f5ee]"],
+  [data-app-shell] [class~="bg-[#fbf8f2]"],
+  [data-app-shell] [class~="bg-[#f1ede3]"],
+  [data-app-shell] [class~="bg-[#f3f5f8]"],
+  [data-app-shell] [class~="bg-[#f8fafc]"],
+  [data-app-shell] [class~="bg-[#f8fbff]"],
+  [data-app-shell] [class~="bg-[#f7f7f7]"],
+  [data-app-shell] [class~="bg-[#f8f9fb]"],
+  [data-app-shell] [class~="bg-[#f7f9fc]"],
+  [data-app-shell] [class~="bg-[#fbfcfe]"],
+  [data-app-shell] [class~="bg-[#f5f6f8]"],
+  [data-app-shell] [class~="bg-[#f4f6fa]"],
+  [data-app-shell] [class~="bg-[#f4f7fb]"],
+  [data-app-shell] [class~="bg-[#eef3f8]"],
+  [data-app-shell] [class~="bg-[#eef0f4]"],
+  [data-app-shell] [class~="bg-[#f1f5f9]"],
+  [data-app-shell] [class~="bg-[#f7faff]"],
+  [data-app-shell] [class~="bg-[#f3f8ff]"],
+  [data-app-shell] [class~="bg-[#f0f7ff]"],
+  [data-app-shell] [class~="bg-[#f4f8fc]"],
+  [data-app-shell] [class~="bg-[#f0f5fb]"],
+  [data-app-shell] [class~="bg-[#e7f0f7]"],
+  [data-app-shell] [class~="bg-[#e2f1ff]"],
+  [data-app-shell] [class~="bg-[#d9eaff]"],
+  [data-app-shell] [class~="bg-[#d6e6fa]"],
+  [data-app-shell] [class~="bg-[#c9e0ff]"],
+  [data-app-shell] [class~="bg-[#c8e0f8]"],
+  [data-app-shell] [class~="bg-[#dfeaf3]"],
+  [data-app-shell] [class~="bg-[#dce8f2]"],
+  [data-app-shell] [class~="bg-[#edf3eb]"],
+  [data-app-shell] [class~="bg-[#e6efea]"],
+  [data-app-shell] [class~="bg-[#e8f2ed]"],
+  [data-app-shell] [class~="bg-[#f3f8f5]"],
+  [data-app-shell] [class~="bg-slate-50"],
+  [data-app-shell] [class~="bg-blue-50"] {
+    background-color: #f3f5f8 !important;
+  }
+
+  [data-app-shell] [class~="bg-[#fffdf9]"],
+  [data-app-shell] [class~="bg-[#fffdf8]"],
+  [data-app-shell] [class~="bg-white"] {
+    background-color: #ffffff !important;
+  }
+
+  [data-app-shell] [class~="border-[#eadcc8]"],
+  [data-app-shell] [class~="border-[#e8ddca]"],
+  [data-app-shell] [class~="border-[#e6dfd2]"],
+  [data-app-shell] [class~="border-[#eee8dc]"],
+  [data-app-shell] [class~="border-[#e5dac8]"],
+  [data-app-shell] [class~="border-[#dce2ea]"],
+  [data-app-shell] [class~="border-[#dce4ef]"],
+  [data-app-shell] [class~="border-[#e5eaf0]"],
+  [data-app-shell] [class~="border-[#e7edf4]"],
+  [data-app-shell] [class~="border-[#e3e5e8]"],
+  [data-app-shell] [class~="border-[#d3d3d3]"],
+  [data-app-shell] [class~="border-[#c8c8c8]"],
+  [data-app-shell] [class~="border-[#dce5ef]"],
+  [data-app-shell] [class~="border-[#d9e2eb]"],
+  [data-app-shell] [class~="border-[#cfdae4]"],
+  [data-app-shell] [class~="border-[#dce2e9]"],
+  [data-app-shell] [class~="border-[#e3e1e8]"],
+  [data-app-shell] [class~="border-slate-200"],
+  [data-app-shell] [class~="border-blue-200"],
+  [data-app-shell] [class~="border-blue-300"] {
+    border-color: #dce2ea !important;
+  }
+
+  [data-app-shell] [class~="text-[#173c39]"],
+  [data-app-shell] [class~="text-[#183d39]"],
+  [data-app-shell] [class~="text-[#29443f]"],
+  [data-app-shell] [class~="text-[#263b35]"],
+  [data-app-shell] [class~="text-[#202b38]"],
+  [data-app-shell] [class~="text-[#263445]"],
+  [data-app-shell] [class~="text-[#1c3154]"],
+  [data-app-shell] [class~="text-[#334155]"],
+  [data-app-shell] [class~="text-[#18345d]"],
+  [data-app-shell] [class~="text-slate-900"] {
+    color: #202b38 !important;
+  }
+
+  [data-app-shell] [class~="text-[#155e52]"],
+  [data-app-shell] [class~="text-[#155f53]"],
+  [data-app-shell] [class~="text-[#176b5d]"],
+  [data-app-shell] [class~="text-[#176b55]"],
+  [data-app-shell] [class~="text-[#47698c]"],
+  [data-app-shell] [class~="text-[#075fc4]"],
+  [data-app-shell] [class~="text-blue-500"],
+  [data-app-shell] [class~="text-blue-600"],
+  [data-app-shell] [class~="text-blue-700"] {
+    color: #47698c !important;
+  }
+
+  [data-app-shell] [class~="text-[#18345d]"],
+  [data-app-shell] [class~="text-[#0784ed]"],
+  [data-app-shell] [class~="text-[#007bff]"],
+  [data-app-shell] [class~="text-[#3f6fe8]"],
+  [data-app-shell] [class~="text-[#1676cc]"],
+  [data-app-shell] [class~="text-[#0876d8]"],
+  [data-app-shell] [class~="text-[#0877db]"] {
+    color: #47698c !important;
+  }
+
+  [data-app-shell] [class~="text-[#71806e]"],
+  [data-app-shell] [class~="text-[#718078]"],
+  [data-app-shell] [class~="text-[#6285a8]"],
+  [data-app-shell] [class~="text-[#64748b]"],
+  [data-app-shell] [class~="text-slate-500"],
+  [data-app-shell] [class~="text-slate-600"] {
+    color: #64748b !important;
+  }
+
+  [data-app-shell] [class~="bg-[#155e52]"],
+  [data-app-shell] [class~="bg-[#155f53]"],
+  [data-app-shell] [class~="bg-[#176b5d]"],
+  [data-app-shell] [class~="bg-[#47698c]"],
+  [data-app-shell] [class~="bg-blue-600"],
+  [data-app-shell] [class~="bg-blue-700"] {
+    background-color: #47698c !important;
+  }
+
+  [data-app-shell] [class~="bg-[#006fd6]"],
+  [data-app-shell] [class~="bg-[#0667c9]"],
+  [data-app-shell] [class~="bg-[#1676cc]"],
+  [data-app-shell] [class~="bg-[#0876d8]"],
+  [data-app-shell] [class~="bg-[#0877db]"],
+  [data-app-shell] [class~="bg-[#168a4a]"] {
+    background-color: #47698c !important;
+  }
+
+  [data-app-shell-nav] {
+    background-color: #263445 !important;
+  }
+
+  [data-app-shell-nav] a[aria-current="page"] {
+    border-left-color: #8fa9c1 !important;
+    background-color: #3b5875 !important;
+  }
+
+  [data-app-shell] [class~="border-[#155e52]"],
+  [data-app-shell] [class~="border-[#155f53]"],
+  [data-app-shell] [class~="border-[#47698c]"],
+  [data-app-shell] [class~="border-blue-500"],
+  [data-app-shell] [class~="border-blue-600"] {
+    border-color: #47698c !important;
+  }
+
+  [data-app-shell] [class~="border-[#006fd6]"],
+  [data-app-shell] [class~="border-[#0667c9]"],
+  [data-app-shell] [class~="border-[#1676cc]"],
+  [data-app-shell] [class~="border-[#0876d8]"] {
+    border-color: #47698c !important;
+  }
+
+  [data-app-shell] [class~="focus:border-[#155e52]"]:focus,
+  [data-app-shell] [class~="focus:border-[#155f53]"]:focus,
+  [data-app-shell] [class~="focus:border-[#176b5d]"]:focus {
+    border-color: #47698c !important;
+  }
+
+  [data-app-shell] [class~="accent-[#155e52]"],
+  [data-app-shell] [class~="accent-[#176b5d]"] {
+    accent-color: #47698c !important;
+  }
+
+  [data-app-shell] [class~="hover:bg-[#104b42]"]:hover,
+  [data-app-shell] [class~="hover:bg-[#3c5b7b]"]:hover {
+    background-color: #344f6b !important;
+  }
+
+  [data-app-shell] [class~="hover:bg-[#edf3eb]"]:hover,
+  [data-app-shell] [class~="hover:bg-[#f4f0e7]"]:hover,
+  [data-app-shell] [class~="hover:bg-[#f7f2e8]"]:hover,
+  [data-app-shell] [class~="hover:bg-[#f3f5f8]"]:hover,
+  [data-app-shell] [class~="hover:bg-[#f8fafc]"]:hover,
+  [data-app-shell] [class~="hover:bg-blue-50"]:hover {
+    background-color: #edf2f7 !important;
+  }
+}
+
+/* Responsive baseline for every workspace view.  Most workspace screens are
+   information-dense (forms, reports and ledgers), so tables keep their columns
+   and scroll within the content pane rather than forcing the whole document
+   wider than the device. */
+[data-app-shell] {
+  --app-sidebar-width: 0px;
+}
+
+@media (min-width: 1024px) {
+  [data-app-shell] {
+    --app-sidebar-width: var(--desktop-sidebar-width);
+  }
+}
+
+@media screen and (max-width: 1023px) {
+  [data-app-shell-content] :where(header, footer) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  [data-app-shell-content] header.flex,
+  [data-app-shell-content] footer.flex {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  [data-app-shell-content] :where(header, footer) :where(button, a) {
+    max-width: 100%;
+  }
+
+  /* A number of report and ledger pages render their table directly inside a
+     clipped panel. Give the table's immediate container its own scroll area. */
+  [data-app-shell-content] :where(div, section):has(> table) {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  [data-app-shell-content] :where(div, section):has(> table) > table:not(.recent-transactions, .item-transactions, [data-mobile-cards]) {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  /* Keep controls usable when a page has several filters or actions in one row. */
+  [data-app-shell] :where(button, input, select, textarea) {
+    min-width: 0;
+  }
+
+  [data-app-shell] :where(.flex, .grid) > :where(label, section, article) {
+    min-width: 0;
+  }
+
+  /* Modal backdrops are scroll containers when the keyboard or a short tablet
+     viewport leaves less room than the form needs. */
+  [data-app-shell] :where(.fixed.inset-0):has(> [role="dialog"], > form, > section) {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-app-shell] :where(.fixed.inset-0) > :where(form, section) {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  [data-app-shell] :where([role="dialog"], [role="alertdialog"]) footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  [data-app-shell-toolbar] input,
+  [data-app-shell] input:focus,
+  [data-app-shell] textarea:focus {
+    font-size: 16px;
+  }
+
+  .account-panes {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .account-panes > aside {
+    width: 100%;
+    height: clamp(280px, 40dvh, 420px);
+  }
+
+  .account-panes > aside + * {
+    min-height: 460px;
+    flex: none;
+  }
+
+  [data-report-content] {
+    overflow-x: auto;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  [data-app-shell-content] table[data-mobile-cards],
+  [data-app-shell-content] table[data-mobile-cards] tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  [data-app-shell-content] table[data-mobile-cards] thead {
+    position: absolute;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  [data-app-shell-content] table[data-mobile-cards] tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  [data-app-shell-content] table[data-mobile-cards] tbody td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  [data-app-shell-content] table[data-mobile-cards] tbody td::before {
+    content: attr(data-mobile-label);
+    display: block;
+    margin-bottom: 3px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  .item-transactions,
+  .item-transactions tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .item-transactions thead {
+    position: absolute;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .item-transactions tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 5px 12px;
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  table.item-transactions tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .item-transactions td:first-child { grid-area: 1 / 1; font-weight: 700; }
+  .item-transactions td:nth-child(2) { grid-area: 2 / 1; color: #47698c; }
+  .item-transactions td:nth-child(3) { grid-area: 2 / 2; text-align: right; }
+  .item-transactions td:nth-child(4) { grid-area: 3 / 1; color: #64748b; font-size: 12px; }
+  .item-transactions td:nth-child(5) { grid-area: 4 / 1; }
+  .item-transactions td:nth-child(6) { grid-area: 4 / 2; text-align: right; }
+  .item-transactions td:nth-child(7) { grid-area: 3 / 2; text-align: right; }
+  .item-transactions td:nth-child(8) { grid-area: 1 / 2; text-align: right; }
+  .item-transactions td:nth-child(5)::before { content: "Qty "; color: #64748b; font-weight: 400; }
+  .item-transactions td:nth-child(6)::before { content: "Price "; color: #64748b; font-weight: 400; }
+  .item-transactions td[colspan] { grid-column: 1 / -1; text-align: center; }
+
+  .recent-transactions,
+  .recent-transactions tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  .recent-transactions thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
+  }
+
+  .recent-transactions tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+    padding-block: 12px;
+  }
+
+  table.recent-transactions tbody td {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .recent-transactions td:first-child { grid-column: 1 / -1; }
+  .recent-transactions td:nth-child(4) { grid-area: 2 / 2; font-weight: 600; }
+  .recent-transactions td:nth-child(3) { font-size: 12px; color: #64748b; }
+  .recent-transactions td:last-child { text-align: right; }
+  .recent-transactions td[colspan] { text-align: center; }
+  html,
+  body {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  [data-app-shell] {
+    min-height: 0;
+    height: 100dvh;
+  }
+
+  [data-app-shell-frame] {
+    min-width: 0;
+  }
+
+  [data-app-shell-content] > main {
+    min-width: 0;
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain;
+  }
+
+  [data-app-shell-content] main > * {
+    max-width: 100%;
+  }
+
+  /* Safe horizontal room for every dense grid or report, including older
+     workspace pages that do not yet provide their own scroll wrapper. */
+  [data-app-shell-content] table {
+    max-width: none;
+  }
+
+  [data-app-shell] input,
+  [data-app-shell] select,
+  [data-app-shell] textarea {
+    max-width: 100%;
+  }
+
+  [role="dialog"][aria-modal="true"],
+  [role="alertdialog"][aria-modal="true"] {
+    min-width: 0;
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+  }
+
+  [data-report-content] > div {
+    padding: 8px !important;
+  }
+
+  /* A compact toolbar must preserve the page title while putting the search
+     field on a dedicated row for reliable touch targets. */
+  [data-app-shell-toolbar] h1 {
+    font-size: 16px;
+  }
+
+  [data-app-shell-toolbar] > label input {
+    min-width: 0;
+  }
+}
+
+@media screen and (min-width: 1024px) and (max-width: 1279px) {
+  [data-app-shell-toolbar] {
+    padding-left: 20px;
+    padding-right: 20px;
+    gap: 12px;
+  }
+
+  [data-app-shell-toolbar] > label {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1536px) {
+  [data-app-shell-content] > main > * {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Keep browser print output focused on the workspace page, not the app chrome. */
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  @page party-statement {
+    size: landscape;
+    margin: 8mm;
+  }
+
+  html,
+  body {
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 10mm !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+    background: #fff !important;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  [data-app-shell] {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  [data-app-shell-nav],
+  [data-app-shell-toolbar],
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  [data-app-shell-frame],
+  [data-app-shell-content],
+  [data-app-shell-content] > main,
+  [data-app-shell-content] > main > * {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
+    transform: none !important;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    display: none !important;
+  }
+
+  table {
+    break-inside: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body:has([data-party-statement-print-root]) {
+    padding: 0 !important;
+  }
+
+  main[data-reports-page] {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  main[data-reports-page] > section[aria-label$="report"] {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  [data-party-statement-print-root] {
+    page: party-statement;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #111827 !important;
+  }
+
+  [data-party-statement-table],
+  [data-party-statement-table] > div {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+
+  [data-party-statement-table] table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    font-size: 8pt !important;
+  }
+
+  [data-party-statement-table] th,
+  [data-party-statement-table] td {
+    padding: 4px 5px !important;
+    overflow-wrap: anywhere !important;
+    white-space: normal !important;
+    border: 1px solid #aeb8c5 !important;
+  }
+
+  [data-party-statement-table] thead svg {
+    display: none !important;
+  }
+
+  [data-party-statement-table] thead {
+    display: table-header-group !important;
+  }
+
+  [data-party-statement-summary] {
+    display: grid !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 6mm 0 0 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

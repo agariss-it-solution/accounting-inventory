@@ -1,0 +1,216 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  OWNER
+  ADMIN
+  MANAGER
+  STAFF
+}
+
+enum RecordStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  SUSPENDED
+}
+
+enum PlanRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PlanPaymentStatus {
+  CREATED
+  CAPTURED
+  FAILED
+}
+
+enum PlanRefundStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  memberships  Membership[]
+  sessions     Session[]
+  planRequests PlanRequest[] @relation("PlanRequestRequester")
+  planPayments PlanPayment[] @relation("PlanPaymentPayer")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model Business {
+  id           String        @id @default(cuid())
+  name         String
+  legalName    String?
+  gstin        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  memberships  Membership[]
+  firms        Firm[]
+  records      AppRecord[]
+  subscription Subscription?
+  planRequests PlanRequest[]
+  planPayments PlanPayment[]
+}
+
+model Plan {
+  id            String         @id @default(cuid())
+  name          String         @unique
+  description   String?
+  pricePaise    Int            @default(0)
+  durationDays  Int            @default(30)
+  maxUsers      Int?
+  maxFirms      Int?
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  subscriptions Subscription[]
+  requests      PlanRequest[]
+  planPayments  PlanPayment[]
+}
+
+model Subscription {
+  id         String             @id @default(cuid())
+  businessId String             @unique
+  planId     String
+  status     SubscriptionStatus @default(TRIAL)
+  startsAt   DateTime           @default(now())
+  expiresAt  DateTime
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  business   Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  plan       Plan               @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([status, expiresAt])
+}
+
+model PlanRequest {
+  id          String            @id @default(cuid())
+  businessId  String
+  planId      String
+  requestedBy String
+  status      PlanRequestStatus @default(PENDING)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  business    Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  plan        Plan              @relation(fields: [planId], references: [id], onDelete: Restrict)
+  requester   User              @relation("PlanRequestRequester", fields: [requestedBy], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
+model PlanPayment {
+  id                String            @id @default(cuid())
+  businessId        String
+  planId            String
+  payerId           String
+  razorpayOrderId   String            @unique
+  razorpayPaymentId String?           @unique
+  amountPaise       Int
+  currency          String            @default("INR")
+  status            PlanPaymentStatus @default(CREATED)
+  capturedAt        DateTime?
+  failureReason     String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  business          Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  plan              Plan              @relation(fields: [planId], references: [id], onDelete: Restrict)
+  payer             User              @relation("PlanPaymentPayer", fields: [payerId], references: [id], onDelete: Restrict)
+  refunds           PlanRefund[]
+
+  @@index([businessId, createdAt])
+  @@index([status, createdAt])
+}
+
+model PlanRefund {
+  id               String           @id @default(cuid())
+  paymentId        String
+  razorpayRefundId String?          @unique
+  idempotencyKey   String           @unique
+  amountPaise      Int
+  status           PlanRefundStatus @default(PENDING)
+  reason           String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  payment          PlanPayment      @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentId, createdAt])
+  @@index([status, createdAt])
+}
+
+model RazorpayWebhookEvent {
+  id         String   @id @default(cuid())
+  eventId    String   @unique
+  event      String
+  receivedAt DateTime @default(now())
+}
+
+model Membership {
+  id         String         @id @default(cuid())
+  userId     String
+  businessId String
+  role       MembershipRole @default(STAFF)
+  createdAt  DateTime       @default(now())
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business   Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, businessId])
+  @@index([businessId])
+}
+
+model Firm {
+  id         String   @id @default(cuid())
+  businessId String
+  name       String
+  gstin      String?
+  stateCode  String?
+  createdAt  DateTime @default(now())
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}
+
+model AppRecord {
+  id         String       @id @default(cuid())
+  businessId String
+  firmId     String?
+  resource   String
+  title      String
+  status     RecordStatus @default(ACTIVE)
+  payload    Json
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  business   Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, firmId, resource, createdAt])
+}

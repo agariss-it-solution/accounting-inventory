@@ -1,0 +1,135 @@
+{
+  "source": "VyaparFlow_with_reports_fix (1)(2).html",
+  "navigation": [
+    {
+      "label": "Home",
+      "icon": "\u2302",
+      "items": [["Dashboard", "dashboard"]]
+    },
+    {
+      "label": "Parties",
+      "icon": "\u2659",
+      "items": [
+        ["Party Details", "parties"],
+        ["WhatsApp Connect", "whatsapp-connect"],
+        ["Vyapar Network", "vyapar-network"]
+      ]
+    },
+    {
+      "label": "Items",
+      "icon": "\u2667",
+      "items": [
+        ["Item List", "items"],
+        ["Item Categories", "item-categories"],
+        ["Stock Summary", "stock-summary"],
+        ["Low Stock", "low-stock"],
+        ["Stock Adjustment", "stock-adjustment"]
+      ]
+    },
+    {
+      "label": "Sale",
+      "icon": "\u25a7",
+      "items": [
+        ["Sale Invoices", "sale-invoices"],
+        ["Estimate / Quotation", "estimates"],
+        ["Proforma Invoice", "proforma-invoices"],
+        ["Payment-In", "payment-in"],
+        ["Sale Order", "sale-orders"],
+        ["Delivery Challan", "delivery-challans"],
+        ["Sale Return / Credit Note", "sale-returns"],
+        ["Vyapar POS", "pos"]
+      ]
+    },
+    {
+      "label": "Purchase & Expense",
+      "icon": "\ud83d\uded2",
+      "items": [
+        ["Purchase Bills", "purchase-bills"],
+        ["Payment-Out", "payment-out"],
+        ["Expenses", "expenses"],
+        ["Purchase Order", "purchase-orders"],
+        ["Purchase Return / Dr. Note", "purchase-returns"]
+      ]
+    },
+    {
+      "label": "Grow Your Business",
+      "icon": "\u2197",
+      "items": [
+        ["Online Store", "online-store"],
+        ["Marketing", "marketing"]
+      ]
+    },
+    {
+      "label": "Cash & Cashbook",
+      "icon": "\u25a4",
+      "items": [
+        ["Cashbook / Cash Accounts", "cashbook"],
+        ["Payment-mode Transactions", "payment-transactions"]
+      ]
+    },
+    {
+      "label": "Reports",
+      "icon": "\u25a5",
+      "items": [["Reports", "reports"]]
+    },
+    {
+      "label": "Sync, Share & Backup",
+      "icon": "\u27f3",
+      "items": [
+        ["Backup & Restore", "backup-restore"],
+        ["Share Data", "share-data"]
+      ]
+    },
+    {
+      "label": "Utilities",
+      "icon": "\u2692",
+      "items": [
+        ["Import Data", "import-data"],
+        ["Export Data", "export-data"],
+        ["Barcode Utility", "barcode-utility"]
+      ]
+    },
+    {
+      "label": "Settings",
+      "icon": "\u2699",
+      "items": [["Settings", "settings"]]
+    },
+    {
+      "label": "Plans & Pricing",
+      "icon": "\u2659",
+      "items": [["Plans & Pricing", "plans"]]
+    }
+  ],
+  "source_subnavigation_labels": [
+    "Party Details",
+    "Whatsapp Connect",
+    "Vyapar Network",
+    "Item List",
+    "Item Categories",
+    "Stock Summary",
+    "Low Stock",
+    "Stock Adjustment",
+    "Sale Invoices",
+    "Estimate/ Quotation",
+    "Proforma Invoice",
+    "Payment-In",
+    "Sale Order",
+    "Delivery Challan",
+    "Sale Return/ Credit Note",
+    "Vyapar POS",
+    "Purchase Bills",
+    "Payment-Out",
+    "Expenses",
+    "Purchase Order",
+    "Purchase Return/ Dr. Note",
+    "Online Store",
+    "Marketing",
+    "Cashbook / Cash Accounts",
+    "Payment-mode Transactions",
+    "Backup & Restore",
+    "Share Data",
+    "Import Data",
+    "Export Data",
+    "Barcode Utility"
+  ]
+}

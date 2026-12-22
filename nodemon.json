@@ -1,0 +1,7 @@
+{
+  "watch": ["pages", "src", "lib", "components", "app", "prisma", ".env"],
+  "ignore": ["node_modules", ".next", "dist"],
+  "ext": "ts,tsx,js,jsx,prisma,env",
+  "delay": 500,
+  "exec": "next dev --turbopack"
+}
